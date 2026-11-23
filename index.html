@@ -12,6 +12,9 @@
   <!-- Supabase Client Library CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <!-- html2canvas for High-Resolution Fee Receipt Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
   <!-- Tailwind CSS CDN with forms and container queries -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
@@ -2002,7 +2005,7 @@
     </div>
 
     <!-- STATE B: AUTHENTICATED ADMIN DASHBOARD VIEW -->
-    <div id="admin-dashboard-view" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 hidden">
+    <div id="admin-dashboard-view" class="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 hidden">
       
       <!-- Top Dashboard Header Bar -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#ECE2D2] shadow-xs mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">

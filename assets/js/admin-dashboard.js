@@ -778,6 +778,44 @@ window.handleAdminStudentStatusFilter = handleAdminStudentStatusFilter;
 // ==========================================================================
 // 3. MONTH-WISE FEE LEDGER TAB (Jan to Dec Tabs, Auto Due Dates, Receipts)
 // ==========================================================================
+function formatCompactLedgerDate(dateVal) {
+  if (!dateVal || dateVal === '—' || dateVal === '-' || dateVal === 'null' || dateVal === 'undefined') return '—';
+  const str = String(dateVal).trim();
+  if (!str) return '—';
+
+  // Handle ISO YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    const parts = str.slice(0, 10).split('-');
+    const y = parts[0];
+    const m = parseInt(parts[1], 10);
+    const d = parts[2];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mStr = months[m - 1] || '';
+    return `${d} ${mStr} ${y.slice(-2)}`;
+  }
+
+  // Handle DD MMM YYYY (e.g. "06 Nov 2026", "18 June 2026")
+  const m = str.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/);
+  if (m) {
+    const day = m[1].padStart(2, '0');
+    const mon = m[2].slice(0, 3);
+    const yr = m[3].slice(-2);
+    return `${day} ${mon} ${yr}`;
+  }
+
+  // Handle DD/MM/YYYY or DD-MM-YYYY
+  const m2 = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m2) {
+    const day = m2[1].padStart(2, '0');
+    const mNum = parseInt(m2[2], 10);
+    const yr = m2[3].slice(-2);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${day} ${months[mNum - 1] || m2[2]} ${yr}`;
+  }
+
+  return str;
+}
+
 function renderFeesManagementTab(container) {
   const year = window.currentLedgerYear || 2026;
   const month = window.currentLedgerMonth || (new Date().getMonth() + 1);
@@ -949,21 +987,20 @@ function renderFeesManagementTab(container) {
 
       <!-- Month Ledger Table -->
       <div class="bg-white rounded-3xl border border-[#ECE2D2] overflow-hidden shadow-xs">
-        <div class="overflow-x-auto" style="-webkit-overflow-scrolling: touch; width: 100%; display: block;">
-          <table class="w-full text-left text-xs" style="min-width: 820px;">
+        <div class="fee-ledger-scroll-wrapper overflow-x-auto" style="-webkit-overflow-scrolling: touch; width: 100%; display: block;">
+          <table class="fee-ledger-table w-full text-left">
             <thead class="bg-[#FAF6EE] text-brand-muted uppercase tracking-wider border-b border-[#ECE2D2]">
               <tr>
-                <th class="py-3 px-4 whitespace-nowrap">Student Name & Status</th>
-                <th class="py-3 px-4 cursor-pointer select-none hover:text-brand-dark transition whitespace-nowrap" onclick="toggleLedgerClassSort()" title="Click to sort by Class (LKG → 10th / 10th → LKG)">
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Student Name & Status</th>
+                <th class="py-3 px-3.5 text-[12px] cursor-pointer select-none hover:text-brand-dark transition whitespace-nowrap" onclick="toggleLedgerClassSort()" title="Click to sort by Class (LKG → 10th / 10th → LKG)">
                   Class <span class="text-[10px]">${adminLedgerSort === 'class-desc' ? '▼' : adminLedgerSort === 'class-asc' ? '▲' : '↕'}</span>
                 </th>
-                <th class="py-3 px-4 whitespace-nowrap">Monthly Fee</th>
-                <th class="py-3 px-4 whitespace-nowrap">Due Date</th>
-                <th class="py-3 px-4 whitespace-nowrap">Paid Date</th>
-                <th class="py-3 px-4 whitespace-nowrap">Paid Amount</th>
-                <th class="py-3 px-4 whitespace-nowrap">Balance Due</th>
-                <th class="py-3 px-4 whitespace-nowrap">Fee Status</th>
-                <th class="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Monthly Fee</th>
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Due Date</th>
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Paid Date</th>
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Paid / Due</th>
+                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Fee Status</th>
+                <th class="py-3 px-3.5 text-right text-[12px] whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F4ECE1]">
@@ -971,19 +1008,19 @@ function renderFeesManagementTab(container) {
                 const sortFn = window.sortStudentList || function(l) { return l; };
                 const sortedRows = sortFn(displayRows, adminLedgerSort);
                 return sortedRows.length === 0 ? `
-                  <tr><td colspan="9" class="text-center py-8 text-brand-muted">No student fee records found for ${currentMonthName} ${year}.</td></tr>
+                  <tr><td colspan="8" class="text-center py-8 text-brand-muted">No student fee records found for ${currentMonthName} ${year}.</td></tr>
                 ` : sortedRows.map(r => {
                 const isDisc = r.status === 'Discontinued' || r.isDiscontinued;
                 const isNotJoined = r.status === 'Not Joined' || r.isNotJoined;
                 const statusBadge = isDisc
-                  ? `<span class="badge-3d-capsule bg-stone-100 text-stone-600 border border-stone-300 text-[10px]">Discontinued (No Dues)</span>`
+                  ? `<span class="badge-3d-capsule bg-stone-100 text-stone-600 border border-stone-300 text-[11px] px-2.5 py-1">Discontinued</span>`
                   : isNotJoined
-                  ? `<span class="badge-3d-capsule bg-stone-100 text-stone-500 border border-stone-300 text-[10px]">Not Joined</span>`
+                  ? `<span class="badge-3d-capsule bg-stone-100 text-stone-500 border border-stone-300 text-[11px] px-2.5 py-1">Not Joined</span>`
                   : r.status === 'Full Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-paid text-[10px]">✓ Full Paid</span>`
+                  ? `<span class="badge-3d-capsule badge-3d-paid text-[11px] px-2.5 py-1">✓ Full Paid</span>`
                   : r.status === 'Half Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-half text-[10px]">◑ Half Paid</span>`
-                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[10px]">⏳ Pending</span>`;
+                  ? `<span class="badge-3d-capsule badge-3d-half text-[11px] px-2.5 py-1">◑ Half Paid</span>`
+                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[11px] px-2.5 py-1">⏳ Pending</span>`;
 
                 const reminderUrl = window.SSCStore ? window.SSCStore.getWhatsAppReminderLink(r.studentId, year, month) : '#';
                 const studentObj = (window.SSCStore && typeof window.SSCStore.getStudentById === 'function')
@@ -993,11 +1030,24 @@ function renderFeesManagementTab(container) {
                 const studentClass = r.class || r.studentClass || studentObj?.class || 'Tuition Batch';
                 const studentDetail = studentObj?.school || studentObj?.roll_no || studentObj?.rollNo || r.school || r.rollNo || 'Regular Batch';
 
+                // Two-Line Payment Summary (PAID / DUE)
+                const paidLine = r.paidAmount > 0
+                  ? `<div class="font-bold text-[14px] text-emerald-700 leading-tight">₹${r.paidAmount} Paid</div>`
+                  : `<div class="font-medium text-[13px] text-stone-400 leading-tight">₹0 Paid</div>`;
+
+                const dueLine = isDisc
+                  ? `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: —</div>`
+                  : isNotJoined
+                  ? `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: ₹0</div>`
+                  : r.balance > 0
+                  ? `<div class="font-bold text-[12px] text-red-700 mt-0.5">Due: ₹${r.balance}</div>`
+                  : `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: ₹0</div>`;
+
                 return `
                   <tr class="row-float-3d hover:bg-[#FAF7F2] transition ${isDisc || isNotJoined ? 'opacity-70 bg-stone-50/50' : ''}">
-                    <td class="py-3.5 px-4 font-bold text-brand-dark whitespace-nowrap">
+                    <td class="py-3.5 px-3.5 font-bold text-brand-dark whitespace-nowrap">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span>${studentName}</span>
+                        <span class="text-[14px] font-bold text-brand-dark">${studentName}</span>
                         ${isDisc ? `
                           <button onclick="toggleAdminStudentStatus(${r.studentId})"
                                   title="Click to mark as Continuing"
@@ -1016,67 +1066,58 @@ function renderFeesManagementTab(container) {
                           </button>
                         `}
                       </div>
-                      <span class="block text-[11px] font-normal text-brand-muted">${studentDetail}</span>
+                      <span class="block text-[11px] font-normal text-brand-muted truncate max-w-[170px] mt-0.5">${studentDetail}</span>
                     </td>
-                    <td class="py-3.5 px-4 whitespace-nowrap">
-                      <span class="badge-3d-inset text-[10px] font-bold px-2 py-0.5 rounded text-brand-dark">${studentClass}</span>
+                    <td class="py-3.5 px-3.5 whitespace-nowrap">
+                      <span class="badge-3d-inset text-[11px] font-bold px-2 py-0.5 rounded text-brand-dark">${studentClass}</span>
                     </td>
-                    <td class="py-3.5 px-4 font-semibold text-brand-dark whitespace-nowrap">${isNotJoined ? '₹0' : isDisc ? '—' : '₹' + r.monthlyFee}</td>
-                    <td class="py-3.5 px-4 font-mono text-brand-dark whitespace-nowrap">${(isDisc || isNotJoined) ? '—' : r.dueDate}</td>
-                    <td class="py-3.5 px-4 font-mono text-brand-muted whitespace-nowrap">${r.paidDate || '—'}</td>
-                    <td class="py-3.5 px-4 font-bold text-emerald-700 whitespace-nowrap">₹${r.paidAmount}</td>
-                    <td class="py-3.5 px-4 font-bold whitespace-nowrap ${(!isNotJoined && !isDisc && r.balance > 0) ? 'text-red-700' : 'text-stone-400'}">₹${isNotJoined ? 0 : r.balance}</td>
-                    <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
-                    <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
-                      ${isNotJoined ? `
-                        <span class="text-xs text-stone-400 font-medium px-2 py-1">Not Joined</span>
-                        ${r.paidAmount > 0 ? `
-                          <button onclick="viewLatestReceiptForMonth(${r.studentId}, ${year}, ${month})"
-                                  class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-brand-dark text-[11px] font-medium" title="View & Print Receipt">
-                            Receipt
+                    <td class="py-3.5 px-3.5 font-bold text-brand-dark text-[14px] whitespace-nowrap">${isNotJoined ? '₹0' : isDisc ? '—' : '₹' + r.monthlyFee}</td>
+                    <td class="py-3.5 px-3.5 font-mono text-brand-dark text-[13px] whitespace-nowrap">${(isDisc || isNotJoined) ? '—' : formatCompactLedgerDate(r.dueDate)}</td>
+                    <td class="py-3.5 px-3.5 font-mono text-brand-muted text-[13px] whitespace-nowrap">${formatCompactLedgerDate(r.paidDate)}</td>
+                    <td class="py-3.5 px-3.5 whitespace-nowrap">
+                      ${paidLine}
+                      ${dueLine}
+                    </td>
+                    <td class="py-3.5 px-3.5 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap">
+                      <div class="fee-ledger-actions flex items-center justify-end gap-2 flex-nowrap">
+                        ${isNotJoined ? `
+                          <span class="text-stone-400 text-[13px] font-medium px-2">—</span>
+                        ` : isDisc ? `
+                          <button onclick="toggleAdminStudentStatus(${r.studentId})"
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold"
+                                  title="Mark student as Continuing">
+                            Reactivate
                           </button>
-                        ` : ''}
-                      ` : isDisc ? `
-                        <button onclick="toggleAdminStudentStatus(${r.studentId})"
-                                class="btn-3d-tactile-sm px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold" title="Mark student as Continuing">
-                          Reactivate
-                        </button>
-                      ` : r.balance <= 0 ? `
-                        <span class="text-xs text-emerald-700 font-semibold mr-1">✓ Cleared</span>
-                        <button onclick="openEditPaymentModal(${r.studentId}, ${year}, ${month})"
-                                class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold" title="Edit payment or reset to pending">
-                          Edit / Reset
-                        </button>
-                        <button onclick="handleLedgerWhatsApp(${r.studentId}, ${year}, ${month})"
-                                class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-800 border border-green-200 text-[11px] font-semibold" title="Send WhatsApp Receipt">
-                          WhatsApp
-                        </button>
-                        <button onclick="viewLatestReceiptForMonth(${r.studentId}, ${year}, ${month})"
-                                class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-brand-dark text-[11px] font-medium" title="View & Print Receipt">
-                          Receipt
-                        </button>
-                      ` : `
-                        <button onclick="openRecordPaymentModal(${r.studentId}, ${year}, ${month}, ${r.balance})"
-                                class="btn-3d-tactile-sm px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold" title="Pay balance">
-                          Pay Balance
-                        </button>
-                        ${r.paidAmount > 0 ? `
+                        ` : r.balance <= 0 ? `
                           <button onclick="openEditPaymentModal(${r.studentId}, ${year}, ${month})"
-                                  class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold" title="Edit payment or reset to pending">
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
+                                  title="Edit payment or reset to pending">
                             Edit
                           </button>
-                        ` : ''}
-                        <button onclick="handleLedgerWhatsApp(${r.studentId}, ${year}, ${month})"
-                                class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-green-50 hover:bg-green-100 text-green-800 border border-green-200 text-[11px] font-semibold" title="Send WhatsApp Reminder">
-                          WhatsApp
-                        </button>
-                        ${r.paidAmount > 0 ? `
+                          <button onclick="handleLedgerWhatsApp(${r.studentId}, ${year}, ${month})"
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-green-50 hover:bg-green-100 text-green-900 border border-green-200 font-semibold"
+                                  title="Send WhatsApp Receipt">
+                            WhatsApp
+                          </button>
                           <button onclick="viewLatestReceiptForMonth(${r.studentId}, ${year}, ${month})"
-                                  class="btn-3d-tactile-sm px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-brand-dark text-[11px] font-medium" title="View & Print Receipt">
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-stone-100 hover:bg-stone-200 text-brand-dark border border-stone-200/80 font-medium"
+                                  title="View & Print Receipt">
                             Receipt
                           </button>
-                        ` : ''}
-                      `}
+                        ` : `
+                          <button onclick="openRecordPaymentModal(${r.studentId}, ${year}, ${month}, ${r.balance})"
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-emerald-700 hover:bg-emerald-800 text-white font-semibold"
+                                  title="Pay balance">
+                            Pay Balance
+                          </button>
+                          <button onclick="handleLedgerWhatsApp(${r.studentId}, ${year}, ${month})"
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-green-50 hover:bg-green-100 text-green-900 border border-green-200 font-semibold"
+                                  title="Send WhatsApp Reminder">
+                            WhatsApp
+                          </button>
+                        `}
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -1235,6 +1276,7 @@ window.viewLatestReceiptForMonth = function(studentId, year, month) {
   const student = window.SSCStore.getStudentById(studentId);
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const monthStr = `${monthNames[month - 1]} ${year}`;
+  const dueDateDisplay = feeData.dueDateDisplay || (typeof calculateStudentMonthlyDueDate === 'function' ? calculateStudentMonthlyDueDate(student, year, month) : `10th ${monthStr}`);
 
   printReceiptPreview(
     lastTx.receiptNo || 'REC-' + lastTx.id,
@@ -1244,7 +1286,9 @@ window.viewLatestReceiptForMonth = function(studentId, year, month) {
     lastTx.amount,
     lastTx.date,
     lastTx.mode,
-    student.phone
+    student.phone,
+    dueDateDisplay,
+    student.id
   );
 };
 
@@ -1290,7 +1334,6 @@ window.handleLedgerWhatsApp = function(studentId, year, month) {
   const monthStr = `${monthNames[month - 1]} ${year}`;
   const rollNo = student.rollNo || student.roll_no || `SSC-${String(student.id).padStart(3, '0')}`;
 
-  let message = '';
   // Check if month is Paid / Cleared
   if (feeData && feeData.balance <= 0 && feeData.paidAmount > 0) {
     const lastTx = (feeData.transactions && feeData.transactions.length > 0)
@@ -1300,31 +1343,40 @@ window.handleLedgerWhatsApp = function(studentId, year, month) {
     const rawDate = lastTx.date || new Date().toISOString().split('T')[0];
     const displayDate = typeof window.formatISODateDisplay === 'function' ? window.formatISODateDisplay(rawDate) : rawDate;
     const amountPaid = feeData.paidAmount;
+    const dueDateDisplay = feeData.dueDateDisplay || (typeof calculateStudentMonthlyDueDate === 'function' ? calculateStudentMonthlyDueDate(student, year, month) : `10th ${monthStr}`);
 
-    message = `*STUDENTS STUDY CIRCLE (SSC)*\n*Official Fee Receipt*\n------------------------\n` +
-      `*Receipt No:* ${receiptNo}\n` +
-      `*Student:* ${student.name} (${student.class})\n` +
-      `*Roll No:* ${rollNo}\n` +
-      `*Month:* ${monthStr}\n` +
-      `*Amount Paid:* ₹${amountPaid}\n` +
-      `*Paid Date:* ${displayDate}\n` +
-      `*Status:* CLEARED ✅\n` +
-      `------------------------\n` +
-      `Thank you for your timely payment!`;
-  } else {
-    // Pending / Partial
-    const balance = feeData ? feeData.balance : student.monthlyFee;
-    const dueDate = feeData ? feeData.dueDateDisplay : `10th ${monthStr}`;
-
-    message = `*STUDENTS STUDY CIRCLE (SSC)*\n*Tuition Fee Reminder*\n------------------------\n` +
-      `Dear Parent/Student,\n` +
-      `*Student:* ${student.name} (${student.class})\n` +
-      `*Month:* ${monthStr}\n` +
-      `*Pending Balance:* ₹${balance}\n` +
-      `*Due Date:* ${dueDate}\n` +
-      `------------------------\n` +
-      `Please clear the pending fee at your earliest convenience. Thank you!`;
+    // Trigger high-resolution receipt PNG generation & smart WhatsApp sharing
+    if (typeof window.shareReceiptImageOnWhatsApp === 'function') {
+      window.shareReceiptImageOnWhatsApp({
+        receiptNo,
+        studentName: student.name,
+        studentClass: student.class,
+        month: monthStr,
+        amount: amountPaid,
+        date: rawDate,
+        displayDate,
+        mode: lastTx.mode || 'Cash',
+        phone,
+        dueDate: dueDateDisplay,
+        studentId: student.id,
+        rollNo
+      });
+      return;
+    }
   }
+
+  // Pending / Partial fee reminder flow (polite text reminder message)
+  const balance = feeData ? feeData.balance : student.monthlyFee;
+  const dueDate = feeData ? feeData.dueDateDisplay : (typeof calculateStudentMonthlyDueDate === 'function' ? calculateStudentMonthlyDueDate(student, year, month) : `10th ${monthStr}`);
+
+  const message = `*STUDENTS STUDY CIRCLE (SSC)*\n*Tuition Fee Reminder*\n------------------------\n` +
+    `Dear Parent/Student,\n` +
+    `*Student:* ${student.name} (${student.class})\n` +
+    `*Month:* ${monthStr}\n` +
+    `*Pending Balance:* ₹${balance}\n` +
+    `*Due Date:* ${dueDate}\n` +
+    `------------------------\n` +
+    `Please clear the pending fee at your earliest convenience. Thank you!`;
 
   const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
   window.open(waUrl, '_blank');

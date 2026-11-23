@@ -629,6 +629,7 @@ function handleSavePaymentForm(e) {
     }
 
     // Offer instant receipt preview
+    const studentDueDate = calculateStudentMonthlyDueDate(student, activePaymentTarget.year, activePaymentTarget.month);
     printReceiptPreview(
       result.receiptNo,
       student.name,
@@ -637,7 +638,9 @@ function handleSavePaymentForm(e) {
       amount,
       date,
       mode,
-      student.phone
+      student.phone,
+      studentDueDate,
+      student.id
     );
   } catch (err) {
     showGlobalToast(err.message, false);
@@ -647,57 +650,339 @@ function handleSavePaymentForm(e) {
 // ==========================================================================
 // 4. PRINTABLE TUITION FEE RECEIPT & WHATSAPP SHARING
 // ==========================================================================
-function printReceiptPreview(receiptNo, studentName, studentClass, month, amount, date, mode, phone = '') {
+
+/**
+ * Calculates a student's monthly due date for a specific tuition month (DD MMM YYYY)
+ * using the day-of-month from student.joiningDate, clamped safely to month length.
+ */
+function calculateStudentMonthlyDueDate(student, year, month) {
+  if (!student) return '10th of month';
+  const joiningDate = student.joiningDate || student.joining_date || '2026-06-01';
+  const parts = joiningDate.split('-');
+  const jDay = parseInt(parts[2], 10) || 1;
+  const numYear = Number(year) || new Date().getFullYear();
+  const numMonth = Number(month) || (new Date().getMonth() + 1);
+  const daysInMonth = new Date(numYear, numMonth, 0).getDate();
+  const dueDay = Math.min(jDay, daysInMonth);
+  const dueDateObj = new Date(numYear, numMonth - 1, dueDay);
+  return dueDateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+window.calculateStudentMonthlyDueDate = calculateStudentMonthlyDueDate;
+
+/**
+ * Generates the clean HTML string for the Official Tuition Fee Receipt card.
+ * Uses robust inline styles & Tailwind classes for razor-sharp rendering in both DOM and html2canvas.
+ */
+function generateReceiptCardHTML(data) {
+  const {
+    receiptNo = 'REC-202611-001',
+    studentName = 'Student Name',
+    studentClass = 'Class',
+    month = 'November 2026',
+    amount = 0,
+    date = '',
+    displayDate = '',
+    dueDate = '',
+    mode = 'Cash'
+  } = data;
+
+  const finalDisplayDate = displayDate || (typeof window.formatISODateDisplay === 'function' && date ? window.formatISODateDisplay(date) : (date || 'Today'));
+  const finalDueDate = dueDate || '10th of month';
+
+  return `
+    <div class="border-2 border-brand-dark p-6 rounded-2xl bg-[#FAF7F2] text-brand-dark" id="printable-receipt-card" style="background-color: #FAF7F2; color: #261710; border: 2px solid #261710; border-radius: 16px; padding: 24px; box-sizing: border-box; width: 100%; max-width: 540px; margin: 0 auto;">
+      <div class="flex items-center justify-between pb-4 border-b-2 border-brand-dark" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #261710; padding-bottom: 16px;">
+        <div class="flex items-center gap-3" style="display: flex; align-items: center; gap: 12px;">
+          <img src="assets/images/ssc_logo.png" class="w-12 h-12 object-contain" style="width: 48px; height: 48px; object-fit: contain;" alt="SSC Logo" crossorigin="anonymous">
+          <div>
+            <h3 class="font-serif font-black text-xl leading-none" style="font-family: 'Playfair Display', Georgia, serif; font-weight: 900; font-size: 20px; line-height: 1; margin: 0;">SSC Students Study Circle</h3>
+            <p class="text-[10px] text-brand-muted tracking-widest uppercase mt-1 font-bold" style="font-size: 10px; color: #705E53; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; font-weight: 700;">Official Tuition Fee Receipt</p>
+          </div>
+        </div>
+        <div class="text-right flex-shrink-0" style="text-align: right; flex-shrink: 0;">
+          <span class="text-xs text-brand-muted block font-mono" style="font-size: 11px; color: #705E53; display: block; font-family: monospace;">Receipt No</span>
+          <strong class="font-mono text-sm sm:text-base text-brand-dark tracking-wide whitespace-nowrap block" style="font-family: monospace; font-size: 14px; color: #261710; white-space: nowrap; font-weight: 700;">${receiptNo}</strong>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-x-4 gap-y-3.5 my-5 text-xs" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 14px; margin: 20px 0; font-size: 12px;">
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Student Name:</span><strong class="text-sm font-serif text-brand-dark" style="font-size: 14px; font-family: 'Playfair Display', Georgia, serif; color: #261710; font-weight: 700;">${studentName}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Class / Grade:</span><strong class="text-sm text-brand-dark" style="font-size: 14px; color: #261710; font-weight: 700;">${studentClass}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Tuition Month:</span><strong class="text-sm font-semibold text-brand-dark" style="font-size: 14px; color: #261710; font-weight: 700;">${month}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Payment Status:</span><span class="inline-block text-emerald-800 font-bold bg-emerald-100 px-2.5 py-0.5 rounded-full text-[10px] tracking-wide" style="display: inline-block; color: #065F46; background-color: #D1FAE5; padding: 2px 10px; border-radius: 9999px; font-size: 10px; font-weight: 700;">VERIFIED PAID</span></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Monthly Due Date:</span><strong class="text-sm text-brand-dark" style="font-size: 14px; color: #261710; font-weight: 700;">${finalDueDate}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Date of Payment:</span><strong class="text-sm text-brand-dark" style="font-size: 14px; color: #261710; font-weight: 700;">${finalDisplayDate}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Payment Mode:</span><strong class="text-sm font-mono text-brand-dark" style="font-size: 14px; font-family: monospace; color: #261710; font-weight: 700;">${mode}</strong></div>
+        <div><span class="text-brand-muted block mb-0.5" style="color: #705E53; display: block; margin-bottom: 2px;">Receipt Type:</span><span class="text-xs text-brand-muted font-mono" style="font-size: 12px; color: #705E53; font-family: monospace;">Official Fee Receipt</span></div>
+      </div>
+
+      <div class="p-4 bg-white rounded-xl border border-[#E8DEC8] flex items-center justify-between my-4" style="background-color: #ffffff; border: 1px solid #E8DEC8; border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; margin: 16px 0;">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-muted" style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #705E53;">Amount Received</span>
+        <span class="text-2xl font-serif font-black text-brand-dark" style="font-size: 24px; font-family: 'Playfair Display', Georgia, serif; font-weight: 900; color: #261710;">₹${amount}</span>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-[#E8DEC8] flex items-center justify-between text-[11px] text-brand-muted" style="margin-top: 20px; padding-top: 12px; border-top: 1px solid #E8DEC8; display: flex; justify-content: space-between; font-size: 11px; color: #705E53;">
+        <span>Helpline: +91 8919961354</span>
+        <span style="font-weight: 600;">[ SSC Study Circle Authorized ]</span>
+      </div>
+    </div>
+  `;
+}
+window.generateReceiptCardHTML = generateReceiptCardHTML;
+
+/**
+ * Render high-resolution receipt PNG Blob (scale: 2) using html2canvas
+ */
+async function generateReceiptImageBlob(receiptData) {
+  if (typeof html2canvas !== 'function') {
+    throw new Error('html2canvas library is not loaded');
+  }
+
+  // Create temporary offscreen container
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.left = '-9999px';
+  container.style.top = '0';
+  container.style.width = '540px';
+  container.style.backgroundColor = '#FAF7F2';
+  container.style.zIndex = '-9999';
+  container.innerHTML = generateReceiptCardHTML(receiptData);
+
+  document.body.appendChild(container);
+  const cardElement = container.querySelector('#printable-receipt-card') || container;
+
+  try {
+    // Wait for logo image to load
+    const imgs = Array.from(cardElement.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => {
+      if (img.complete) return Promise.resolve();
+      if (img.decode) return img.decode().catch(() => {});
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+
+    // Render using html2canvas at scale: 2 for ultra-sharp DPI
+    const canvas = await html2canvas(cardElement, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#FAF7F2',
+      logging: false
+    });
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(b => {
+        if (b) resolve(b);
+        else reject(new Error('Failed to generate receipt image blob'));
+      }, 'image/png', 1.0);
+    });
+
+    return blob;
+  } finally {
+    if (container && container.parentNode) {
+      container.parentNode.removeChild(container);
+    }
+  }
+}
+window.generateReceiptImageBlob = generateReceiptImageBlob;
+
+/**
+ * Triggers instant browser download of a given receipt blob
+ */
+function downloadReceiptBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+window.downloadReceiptBlob = downloadReceiptBlob;
+
+/**
+ * Smart Mobile & Desktop WhatsApp Receipt Image Sharing Flow:
+ * - Mobile / Web Share API Level 2: 1-tap direct share sheet with PNG file attached
+ * - Desktop: Copies PNG directly to clipboard (fallback download) + opens WhatsApp chat for 1-tap Ctrl+V
+ */
+async function shareReceiptImageOnWhatsApp(receiptData) {
+  const studentName = receiptData.studentName || 'Student';
+  const receiptNo = receiptData.receiptNo || 'REC-' + Date.now();
+  const phone = (receiptData.phone || '').replace(/\D/g, '').slice(-10);
+  const filename = `SSC-Receipt-${receiptNo}.png`;
+
+  showGlobalToast('Generating high-resolution receipt image...', true);
+
+  try {
+    const blob = await generateReceiptImageBlob(receiptData);
+    const receiptFile = new File([blob], filename, { type: 'image/png' });
+
+    // Check for native mobile file sharing support
+    const canShareFiles = (
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [receiptFile] })
+    );
+
+    if (canShareFiles && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          files: [receiptFile],
+          title: 'SSC Tuition Fee Receipt',
+          text: `Official Fee Receipt for ${studentName} - Students Study Circle`
+        });
+        showGlobalToast('Receipt image shared successfully!', true);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          return; // User cancelled native share sheet
+        }
+        console.warn('Native share failed, falling back to desktop flow:', err);
+      }
+    }
+
+    // Desktop PC Clipboard Flow:
+    let copiedToClipboard = false;
+    if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob })
+        ]);
+        copiedToClipboard = true;
+      } catch (clipErr) {
+        console.warn('Clipboard write failed, downloading image as fallback:', clipErr);
+      }
+    }
+
+    if (!copiedToClipboard) {
+      downloadReceiptBlob(blob, filename);
+      showGlobalToast('Receipt image saved! Attach it in the WhatsApp chat opening now.', true);
+    } else {
+      showGlobalToast('Receipt image copied! Press Ctrl+V in the WhatsApp chat that just opened.', true);
+    }
+
+    // Open WhatsApp chat in a new tab
+    const targetPhone = phone.length === 10 ? `91${phone}` : '';
+    const waUrl = targetPhone ? `https://wa.me/${targetPhone}` : 'https://web.whatsapp.com';
+    window.open(waUrl, '_blank');
+
+  } catch (err) {
+    console.error('Failed to generate/share receipt:', err);
+    showGlobalToast(`Receipt Error: ${err.message || 'Could not generate image'}`, false);
+
+    // Fallback: open WhatsApp with standard text receipt
+    const cleanPhone = phone.length === 10 ? `91${phone}` : '';
+    if (cleanPhone) {
+      const waReceiptUrl = window.SSCStore && typeof window.SSCStore.getWhatsAppReceiptUrl === 'function'
+        ? window.SSCStore.getWhatsAppReceiptUrl(receiptNo, studentName, receiptData.studentClass || '', receiptData.month || '', receiptData.amount || 0, receiptData.displayDate || receiptData.date || '', receiptData.mode || 'Cash', phone)
+        : `https://wa.me/${cleanPhone}`;
+      window.open(waReceiptUrl, '_blank');
+    }
+  }
+}
+window.shareReceiptImageOnWhatsApp = shareReceiptImageOnWhatsApp;
+
+function shareCurrentReceiptImage() {
+  if (!window.currentActiveReceiptData) {
+    showGlobalToast('No active receipt found to share.', false);
+    return;
+  }
+  shareReceiptImageOnWhatsApp(window.currentActiveReceiptData);
+}
+window.shareCurrentReceiptImage = shareCurrentReceiptImage;
+
+async function downloadCurrentReceiptImage() {
+  if (!window.currentActiveReceiptData) {
+    showGlobalToast('No active receipt found to download.', false);
+    return;
+  }
+  try {
+    showGlobalToast('Rendering receipt image...', true);
+    const blob = await generateReceiptImageBlob(window.currentActiveReceiptData);
+    const filename = `SSC-Receipt-${window.currentActiveReceiptData.receiptNo || 'Fee'}.png`;
+    downloadReceiptBlob(blob, filename);
+    showGlobalToast('Receipt downloaded successfully!', true);
+  } catch (err) {
+    showGlobalToast(`Download failed: ${err.message}`, false);
+  }
+}
+window.downloadCurrentReceiptImage = downloadCurrentReceiptImage;
+
+function printReceiptPreview(receiptNo, studentName, studentClass, month, amount, date, mode, phone = '', dueDate = '', studentId = null) {
   const modal = document.getElementById('admin-receipt-modal');
   const content = document.getElementById('admin-receipt-content');
   if (!modal || !content) return;
 
-  const displayDate = formatISODateDisplay(date);
-  const waReceiptUrl = window.SSCStore.getWhatsAppReceiptUrl(receiptNo, studentName, studentClass, month, amount, displayDate, mode, phone);
+  const displayDate = typeof window.formatISODateDisplay === 'function' ? window.formatISODateDisplay(date) : date;
+
+  // Resolve Monthly Due Date if not explicitly passed
+  let resolvedDueDate = dueDate;
+  if (!resolvedDueDate) {
+    let student = null;
+    if (studentId && window.SSCStore) {
+      student = window.SSCStore.getStudentById(Number(studentId));
+    }
+    if (!student && window.SSCStore) {
+      const allStudents = window.SSCStore.getStudents ? window.SSCStore.getStudents() : [];
+      student = allStudents.find(s => s.name === studentName || (phone && s.phone && s.phone.replace(/\D/g, '').endsWith(phone.replace(/\D/g, '').slice(-10))));
+    }
+    let y = 2026;
+    let m = 11;
+    if (typeof month === 'string') {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const parts = month.trim().split(/\s+/);
+      if (parts.length >= 2) {
+        const foundIdx = monthNames.findIndex(name => name.toLowerCase().startsWith(parts[0].toLowerCase()));
+        if (foundIdx !== -1) m = foundIdx + 1;
+        const parsedY = parseInt(parts[1], 10);
+        if (!isNaN(parsedY)) y = parsedY;
+      }
+    }
+    resolvedDueDate = calculateStudentMonthlyDueDate(student, y, m);
+  }
+
+  // Save active receipt data for action handlers
+  window.currentActiveReceiptData = {
+    receiptNo,
+    studentName,
+    studentClass,
+    month,
+    amount,
+    date,
+    displayDate,
+    mode,
+    phone,
+    dueDate: resolvedDueDate,
+    studentId
+  };
+
+  const receiptCardHtml = generateReceiptCardHTML(window.currentActiveReceiptData);
+  const waReceiptUrl = window.SSCStore && typeof window.SSCStore.getWhatsAppReceiptUrl === 'function'
+    ? window.SSCStore.getWhatsAppReceiptUrl(receiptNo, studentName, studentClass, month, amount, displayDate, mode, phone)
+    : `https://wa.me/91${(phone || '').replace(/\D/g, '').slice(-10)}`;
 
   content.innerHTML = `
-    <div class="border-2 border-brand-dark p-6 rounded-2xl bg-[#FAF7F2] text-brand-dark" id="printable-receipt-card">
-      <div class="flex items-center justify-between pb-4 border-b-2 border-brand-dark">
-        <div class="flex items-center gap-3">
-          <img src="assets/images/ssc_logo.png" class="w-12 h-12 object-contain" alt="SSC Logo">
-          <div>
-            <h3 class="font-serif font-black text-xl leading-none">SSC Students Study Circle</h3>
-            <p class="text-[10px] text-brand-muted tracking-widest uppercase mt-0.5 font-bold">Official Tuition Fee Receipt</p>
-          </div>
-        </div>
-        <div class="text-right">
-          <span class="text-xs text-brand-muted block font-mono">Receipt No</span>
-          <strong class="font-mono text-sm text-brand-dark">${receiptNo}</strong>
-        </div>
-      </div>
+    ${receiptCardHtml}
 
-      <div class="grid grid-cols-2 gap-4 my-6 text-xs">
-        <div><span class="text-brand-muted block">Student Name:</span><strong class="text-sm font-serif">${studentName}</strong></div>
-        <div><span class="text-brand-muted block">Class / Grade:</span><strong class="text-sm">${studentClass}</strong></div>
-        <div><span class="text-brand-muted block">Tuition Month:</span><strong class="text-sm">${month}</strong></div>
-        <div><span class="text-brand-muted block">Date of Payment:</span><strong class="text-sm">${displayDate}</strong></div>
-        <div><span class="text-brand-muted block">Payment Mode:</span><strong class="text-sm font-mono">${mode}</strong></div>
-        <div><span class="text-brand-muted block">Status:</span><span class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded-full text-[10px]">VERIFIED PAID</span></div>
+    <!-- WhatsApp & Download Action Buttons inside Receipt Modal -->
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-share-receipt-wa" onclick="shareCurrentReceiptImage()" 
+           class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+          <span>📱 Share Image on WhatsApp</span>
+        </button>
+        <button type="button" id="btn-download-receipt-png" onclick="downloadCurrentReceiptImage()" 
+           class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-brand-dark font-semibold text-xs flex items-center gap-1.5 transition border border-stone-200 cursor-pointer">
+          <span>⬇️ Save PNG</span>
+        </button>
       </div>
-
-      <div class="p-4 bg-white rounded-xl border border-[#E8DEC8] flex items-center justify-between my-4">
-        <span class="text-xs font-bold uppercase tracking-wider text-brand-muted">Amount Received</span>
-        <span class="text-2xl font-serif font-black text-brand-dark">₹${amount}</span>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-[#E8DEC8] flex items-center justify-between text-[11px] text-brand-muted">
-        <span>Helpline: +91 8919961354</span>
-        <span>Stamp: [ SSC Study Circle Authorized ]</span>
-      </div>
-    </div>
-
-    <!-- WhatsApp Action Button inside Receipt Modal -->
-    <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <a href="${waReceiptUrl}" target="_blank" rel="noopener noreferrer" 
-         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
-        <span>📱 Send Receipt on WhatsApp</span>
+      <a href="${waReceiptUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-brand-muted hover:text-emerald-700 underline font-mono">
+        Text link fallback
       </a>
-      <span class="text-[11px] text-brand-muted font-mono">Helpline: +91 8919961354</span>
     </div>
   `;
 
@@ -745,7 +1030,7 @@ function printOfficialReceipt() {
   <title>Official Tuition Fee Receipt - Students Study Circle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     @page {
       size: A4 portrait;
@@ -767,8 +1052,8 @@ function printOfficialReceipt() {
     }
     .print-wrapper {
       width: 100%;
-      max-width: 650px;
-      margin: 10px auto;
+      max-width: 620px;
+      margin: 15px auto;
       page-break-inside: avoid !important;
       page-break-after: avoid !important;
       page-break-before: avoid !important;
@@ -799,7 +1084,7 @@ function printOfficialReceipt() {
     .w-12 { width: 48px; }
     .h-12 { height: 48px; }
     .object-contain { object-fit: contain; }
-    .font-serif { font-family: 'Cinzel', serif; }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
     .font-black { font-weight: 900; }
     .text-xl { font-size: 20px; }
     .leading-none { line-height: 1; }
@@ -808,15 +1093,21 @@ function printOfficialReceipt() {
     .tracking-widest { letter-spacing: 0.1em; }
     .uppercase { text-transform: uppercase; }
     .mt-0\\.5 { margin-top: 2px; }
+    .mt-1 { margin-top: 4px; }
     .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
     .text-right { text-align: right; }
     .text-xs { font-size: 12px; }
     .block { display: block; }
+    .inline-block { display: inline-block; }
     .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .text-sm { font-size: 14px; }
     .grid { display: grid; }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gap-4 { gap: 16px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-3\\.5 { row-gap: 14px; }
+    .my-5 { margin-top: 20px; margin-bottom: 20px; }
     .my-6 { margin-top: 24px; margin-bottom: 24px; }
     .p-4 { padding: 16px; }
     .bg-white { background-color: #ffffff !important; }
@@ -825,15 +1116,20 @@ function printOfficialReceipt() {
     .my-4 { margin-top: 16px; margin-bottom: 16px; }
     .tracking-wider { letter-spacing: 0.05em; }
     .text-2xl { font-size: 24px; }
+    .mt-5 { margin-top: 20px; }
     .mt-6 { margin-top: 24px; }
+    .pt-3 { padding-top: 12px; }
     .pt-4 { padding-top: 16px; }
     .border-t { border-top: 1px solid #E8DEC8; }
     .text-\\[11px\\] { font-size: 11px; }
     .text-emerald-800 { color: #065f46 !important; }
     .bg-emerald-100 { background-color: #d1fae5 !important; }
     .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\\.5 { padding-left: 10px; padding-right: 10px; }
     .py-0\\.5 { padding-top: 2px; padding-bottom: 2px; }
     .rounded-full { border-radius: 9999px; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .flex-shrink-0 { flex-shrink: 0; }
   </style>
 </head>
 <body>
