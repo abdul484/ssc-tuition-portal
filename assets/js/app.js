@@ -350,6 +350,53 @@ function initBooksSection() {
   });
 }
 
+function renderBookMockupIcon(iconKey) {
+  const s = 'class="w-3.5 h-3.5 text-white/90 inline-block" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"';
+  const icons = {
+    bookOpen: `<svg ${s}><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`,
+    pen: `<svg ${s}><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>`,
+    atom: `<svg ${s}><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>`,
+    sparkles: `<svg ${s}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`,
+    lightbulb: `<svg ${s}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+    clipboard: `<svg ${s}><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>`,
+    ruler: `<svg ${s}><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>`,
+    sprout: `<svg ${s}><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+    globe: `<svg ${s}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+    landmark: `<svg ${s}><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>`,
+    palette: `<svg ${s}><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
+    target: `<svg ${s}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+    award: `<svg ${s}><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>`,
+    star: `<svg ${s}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    gradCap: `<svg ${s}><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>`
+  };
+  if (icons[iconKey]) return icons[iconKey];
+  const fallback = {
+    '\u{1F4D6}': icons.bookOpen,
+    '\u{1F4DA}': icons.bookOpen,
+    '\u2728': icons.sparkles,
+    '\u270D\uFE0F': icons.pen,
+    '\u270D': icons.pen,
+    '\u270F\uFE0F': icons.pen,
+    '\u270F': icons.pen,
+    '\u{1FA90}': icons.atom,
+    '\u{1F4A1}': icons.lightbulb,
+    '\u{1F4DD}': icons.clipboard,
+    '\u{1F4D0}': icons.ruler,
+    '\u{1F331}': icons.sprout,
+    '\u{1F30D}': icons.globe,
+    '\u{1F3DB}\uFE0F': icons.landmark,
+    '\u{1F3DB}': icons.landmark,
+    '\u{1F3A8}': icons.palette,
+    '\u{1F524}': '<span class="font-serif font-bold text-[11px] text-white/95 leading-none">ABC</span>',
+    '\u{1F3AF}': icons.target,
+    '\u{1F3C6}': icons.award,
+    '\u2B50': icons.star,
+    '\u{1F393}': icons.gradCap
+  };
+  if (fallback[iconKey]) return fallback[iconKey];
+  return `<span class="font-serif font-bold text-[11px] text-white/95 leading-none">${iconKey}</span>`;
+}
+
 function renderBooksGrid() {
   const container = document.getElementById('books-grid-container');
   if (!container) return;
@@ -372,7 +419,7 @@ function renderBooksGrid() {
           accentColor: existing?.accentColor || '#16425B',
           titleColor: existing?.titleColor || 'text-yellow-300',
           description: dbBook.description,
-          mockupIcons: existing?.mockupIcons || ['📖', '✨'],
+          mockupIcons: existing?.mockupIcons || ['bookOpen', 'sparkles'],
           subtitle: existing?.subtitle || dbBook.category || 'SSC Standard'
         };
       });
@@ -397,7 +444,7 @@ function renderBooksGrid() {
   container.innerHTML = filtered.map(book => {
     const waUrl = (window.BooksData && typeof window.BooksData.getWhatsAppInquiryUrl === 'function')
       ? window.BooksData.getWhatsAppInquiryUrl(book.title, book.class, book.price)
-      : `https://wa.me/918919961354?text=${encodeURIComponent(`Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n📖 *${book.title}* (${book.class})\n💰 Price: ₹${book.price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`)}`;
+      : `https://wa.me/918919961354?text=${encodeURIComponent(`Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n*Book:* ${book.title} (${book.class})\n*Price:* ₹${book.price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`)}`;
     
     const safeBookId = String(book.id).replace(/'/g, "\\'");
     const isAdded = selectedBooksList.some(b => String(b.id) === String(book.id));
@@ -419,8 +466,8 @@ function renderBooksGrid() {
                   <p class="text-[11px] font-bold text-white/90">${book.class}</p>
                 </div>
                 <div class="flex items-center justify-between mt-auto pt-2 border-t border-white/20">
-                  <div class="flex gap-1 text-xs">
-                    ${book.mockupIcons ? book.mockupIcons.map(icon => `<span class="text-xs">${icon}</span>`).join('') : ''}
+                  <div class="flex items-center gap-1.5 text-xs">
+                    ${book.mockupIcons ? book.mockupIcons.map(icon => `<span class="inline-flex items-center justify-center">${renderBookMockupIcon(icon)}</span>`).join('') : ''}
                   </div>
                   <span class="text-[9px] font-semibold text-white/90">${book.subtitle || 'SSC Standard'}</span>
                 </div>
@@ -460,7 +507,7 @@ function renderBooksGrid() {
                     onclick="window.addBookToInquiry('${safeBookId}')" 
                     class="py-2.5 px-2 rounded-xl text-white flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer ${isAdded ? 'btn-3d-emerald bg-emerald-700' : 'btn-3d-dark bg-[#261710]'}" 
                     style="position: relative; z-index: 30; cursor: pointer; pointer-events: auto;">
-              <span style="pointer-events: none;">${isAdded ? '✓ Added' : '+ Inquire'}</span>
+              <span class="inline-flex items-center gap-1" style="pointer-events: none;">${isAdded ? '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Added</span>' : '+ Inquire'}</span>
             </button>
           </div>
         </div>
@@ -550,7 +597,7 @@ window.openBookWhatsAppInquiry = function(bookId) {
 
   const url = (window.BooksData && typeof window.BooksData.getWhatsAppInquiryUrl === 'function')
     ? window.BooksData.getWhatsAppInquiryUrl(title, grade, price)
-    : `https://wa.me/918919961354?text=${encodeURIComponent(`Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n📖 *${title}* (${grade})\n💰 Price: ₹${price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`)}`;
+    : `https://wa.me/918919961354?text=${encodeURIComponent(`Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n*Book:* ${title} (${grade})\n*Price:* ₹${price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`)}`;
 
   window.open(url, '_blank', 'noopener,noreferrer');
 };
@@ -605,11 +652,12 @@ window.updateAllInquireButtons = function() {
     const bookId = btn.getAttribute('data-inquire-book-id');
     const isAdded = selectedBooksList.some(b => String(b.id) === String(bookId));
 
+    const addedMarkup = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Added</span>';
     const span = btn.querySelector('span');
     if (span) {
-      span.textContent = isAdded ? '✓ Added' : '+ Inquire';
+      span.innerHTML = isAdded ? addedMarkup : '+ Inquire';
     } else {
-      btn.textContent = isAdded ? '✓ Added' : '+ Inquire';
+      btn.innerHTML = isAdded ? `<span class="inline-flex items-center gap-1" style="pointer-events: none;">${addedMarkup}</span>` : '+ Inquire';
     }
 
     if (isAdded) {
@@ -1097,8 +1145,10 @@ function getFilteredStudents() {
       if (window.SSCStore && typeof window.SSCStore.getStudentMonthFee === 'function') {
         const feeData = window.SSCStore.getStudentMonthFee(s.id, currentYear, currentMonth);
         if (feeData) {
-          if (feeData.status === 'Full Paid') feeStatus = 'paid';
+          if (feeData.status === 'Excused' || feeData.isWaived) feeStatus = 'excused';
+          else if (feeData.status === 'Full Paid') feeStatus = 'paid';
           else if (feeData.status === 'Half Paid') feeStatus = 'half-paid';
+          else if (feeData.status === 'Not Joined') feeStatus = 'not-enrolled';
           else feeStatus = 'unpaid';
         } else {
           // If student joined on/before current month and has no payment, they are unpaid
@@ -1211,7 +1261,10 @@ function renderStudentsTable() {
       }
 
       if (feeData) {
-        if (feeData.status === 'Full Paid') {
+        if (feeData.status === 'Excused' || feeData.isWaived) {
+          const attTxt = feeData.attendancePct !== null && feeData.attendancePct !== undefined ? ` • ${feeData.attendancePct}%` : '';
+          currentMonthBadge = `<span class="badge-3d-inset inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-300">Excused (₹0)${attTxt}</span>`;
+        } else if (feeData.status === 'Full Paid') {
           currentMonthBadge = `<span class="badge-3d-paid inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>Paid</span>`;
         } else if (feeData.status === 'Half Paid') {
           currentMonthBadge = `<span class="badge-3d-half inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Half Paid</span>`;
@@ -1406,22 +1459,30 @@ window.openStudentModal = function(studentId) {
 
   while (y < currentYear || (y === currentYear && m <= currentMonth)) {
     const monthLabel = `${monthNamesShort[m - 1]} ${y}`;
-    
-    // Check feeHistory for payments matching this (y, m)
-    const monthPayments = (student.feeHistory || []).filter(p => {
-      if (Number(p.year) === y && Number(p.month) === m) return true;
-      if (typeof p.month === 'string' && (p.month.includes(monthNamesShort[m - 1]) || p.month === `${y}-${String(m).padStart(2, '0')}`)) {
-        return true;
-      }
-      return false;
-    });
+    const feeData = (store && typeof store.getStudentMonthFee === 'function')
+      ? store.getStudentMonthFee(student.id, y, m)
+      : null;
 
-    if (monthPayments.length > 0) {
-      const paidForMonth = monthPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-      const latestPayment = monthPayments[monthPayments.length - 1];
+    if (feeData && (feeData.status === 'Excused' || feeData.isWaived)) {
+      const attBadge = (feeData.attendancePct !== null && feeData.attendancePct !== undefined)
+        ? ` • ${feeData.attendancePct}%`
+        : '';
+      const statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-300">Excused (₹0)${attBadge}</span>`;
+      totalPaidSum += Number(feeData.paidAmount || 0);
+      ledgerRows.push({
+        month: monthLabel,
+        amount: `₹${Number(feeData.paidAmount || 0).toLocaleString()}`,
+        date: feeData.paidDateDisplay && feeData.paidDateDisplay !== '—' ? feeData.paidDateDisplay : '—',
+        mode: feeData.paidAmount > 0 && feeData.payments?.length ? (feeData.payments[feeData.payments.length - 1].mode || 'Cash') : 'Excused',
+        statusHtml: statusBadge,
+        isCurrentMonth: (y === currentYear && m === currentMonth)
+      });
+    } else if (feeData && feeData.payments && feeData.payments.length > 0) {
+      const paidForMonth = Number(feeData.paidAmount || 0);
+      const latestPayment = feeData.payments[feeData.payments.length - 1];
       const paidDate = latestPayment.date ? ((window.formatISODateDisplay) ? window.formatISODateDisplay(latestPayment.date) : latestPayment.date) : '—';
       const mode = latestPayment.mode || 'Cash';
-      const balance = Math.max(0, monthlyFee - paidForMonth);
+      const balance = Number(feeData.balance || 0);
 
       totalPaidSum += paidForMonth;
       totalDueSum += balance;
@@ -1444,7 +1505,10 @@ window.openStudentModal = function(studentId) {
     } else {
       // Unpaid month after joining
       totalDueSum += monthlyFee;
-      const statusBadge = `<span class="badge-3d-unpaid inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Unpaid</span>`;
+      const attBadge = (feeData && feeData.attendancePct !== null && feeData.attendancePct !== undefined)
+        ? ` <span class="text-[9.5px] font-semibold text-stone-500 ml-1">(${feeData.attendancePct}% Att)</span>`
+        : '';
+      const statusBadge = `<span class="badge-3d-unpaid inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Unpaid</span>${attBadge}`;
 
       ledgerRows.push({
         month: monthLabel,

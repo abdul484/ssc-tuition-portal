@@ -3,7 +3,7 @@
  * Architecture: Centralized Reactive Store (SSCStore) Single Source of Truth
  * 
  * Features:
- * 1. 6 Primary Admin Tabs + Settings (⚙️) Dropdown Menu
+ * 1. Primary Admin Tabs + Settings Dropdown Menu
  * 2. Real-Time Overview Metrics (Active Students, Pending Enrollments, Revenue, Books)
  * 3. Student Management Workspace with Top Class Count Pills (LKG to 10th Class)
  * 4. Month-Wise Fee Ledger (Jan to Dec Tabs, Auto-derived Due Dates, Partial Payment Accumulation)
@@ -14,8 +14,10 @@
 
 // Global Dashboard State
 let currentAdminTab = 'overview';
+window.currentAdminTab = currentAdminTab;
 window.currentLedgerYear = 2026;
 window.currentLedgerMonth = new Date().getMonth() + 1; // 1 to 12
+let adminDelayedSearch = '';
 
 // ==========================================================================
 // DYNAMIC YEAR & CUSTOM YEAR MANAGEMENT FOR FEE LEDGER
@@ -186,6 +188,7 @@ function checkAdminAuthView(isLoggedIn) {
 // ==========================================================================
 function switchAdminTab(tabName) {
   currentAdminTab = tabName;
+  window.currentAdminTab = tabName;
 
   // Cross-device sync: refresh latest enrollments whenever opening Enrollments or Overview
   if (tabName === 'enrollments' || tabName === 'overview') {
@@ -198,17 +201,15 @@ function switchAdminTab(tabName) {
   // Update primary tabs style
   document.querySelectorAll('.admin-nav-tab').forEach(tab => {
     const isTarget = tab.getAttribute('data-tab') === tabName;
-    tab.className = isTarget
-      ? 'admin-nav-tab px-4 py-2.5 rounded-xl bg-brand-dark text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition shrink-0'
-      : 'admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0';
+    tab.classList.toggle('is-active', isTarget);
+    tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
   });
 
   // Update settings dropdown button style
   const settingsBtn = document.getElementById('admin-settings-btn');
   if (settingsBtn) {
-    settingsBtn.className = isSettingsSubtab
-      ? 'px-4 py-2.5 rounded-xl bg-brand-dark text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition'
-      : 'px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition';
+    settingsBtn.classList.toggle('is-active', isSettingsSubtab);
+    settingsBtn.setAttribute('aria-expanded', 'false');
   }
 
   // Close settings menu if open
@@ -219,6 +220,45 @@ function switchAdminTab(tabName) {
   if (typeof window.updateNavbarEnrollButton === 'function') {
     window.updateNavbarEnrollButton();
   }
+}
+
+function positionAdminSettingsMenu() {
+  const btn = document.getElementById('admin-settings-btn');
+  const menu = document.getElementById('admin-settings-menu');
+  const tabBar = document.getElementById('admin-nav-tab-bar');
+  if (!btn || !menu) return;
+
+  const isHorizontalScrollMode = tabBar && window.getComputedStyle(tabBar).overflowX !== 'visible';
+  if (isHorizontalScrollMode) {
+    menu.style.position = 'fixed';
+    menu.style.top = '0px';
+    menu.style.left = '0px';
+    menu.style.right = 'auto';
+    menu.style.zIndex = '60';
+
+    // Measure actual fixed containing-block origin (handles transformed parent sections like .animate-page-enter)
+    const origin = menu.getBoundingClientRect();
+    const rect = btn.getBoundingClientRect();
+    const menuWidth = menu.offsetWidth || 224;
+    const targetTop = rect.bottom + 8;
+    const targetLeft = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+
+    menu.style.top = `${Math.round(targetTop - origin.top)}px`;
+    menu.style.left = `${Math.round(targetLeft - origin.left)}px`;
+  } else {
+    menu.style.position = '';
+    menu.style.top = '';
+    menu.style.left = '';
+    menu.style.right = '';
+    menu.style.zIndex = '';
+  }
+}
+
+function closeAdminSettingsMenu() {
+  const menu = document.getElementById('admin-settings-menu');
+  const btn = document.getElementById('admin-settings-btn');
+  if (menu) menu.classList.add('hidden');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 function setupAdminTabListeners() {
@@ -236,15 +276,46 @@ function setupSettingsDropdownListeners() {
     const wrapper = document.getElementById('admin-settings-dropdown-wrapper');
     const menu = document.getElementById('admin-settings-menu');
     if (wrapper && menu && !wrapper.contains(e.target)) {
-      menu.classList.add('hidden');
+      closeAdminSettingsMenu();
     }
   });
+
+  const tabBar = document.getElementById('admin-nav-tab-bar');
+  if (tabBar) {
+    tabBar.addEventListener('scroll', () => {
+      const menu = document.getElementById('admin-settings-menu');
+      if (menu && !menu.classList.contains('hidden')) {
+        closeAdminSettingsMenu();
+      }
+    }, { passive: true });
+  }
+
+  window.addEventListener('resize', () => {
+    const menu = document.getElementById('admin-settings-menu');
+    if (menu && !menu.classList.contains('hidden')) {
+      positionAdminSettingsMenu();
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    const menu = document.getElementById('admin-settings-menu');
+    if (menu && !menu.classList.contains('hidden') && menu.style.position === 'fixed') {
+      closeAdminSettingsMenu();
+    }
+  }, { passive: true });
 }
 
 window.toggleAdminSettingsDropdown = function(e) {
   if (e) e.stopPropagation();
   const menu = document.getElementById('admin-settings-menu');
-  if (menu) menu.classList.toggle('hidden');
+  const btn = document.getElementById('admin-settings-btn');
+  if (!menu) return;
+  const willOpen = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden');
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if (willOpen) {
+    positionAdminSettingsMenu();
+  }
 };
 
 window.selectAdminSettingsItem = function(tabName) {
@@ -268,15 +339,15 @@ function renderAdminHeader() {
     const isAdmin = user.role === 'admin' || user.role === 'director';
     userRoleEl.textContent = isAdmin ? 'Owner / Director' : 'Faculty / Staff';
     userRoleEl.className = isAdmin
-      ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300'
-      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-300';
+      ? 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F7EED3] text-[#6B4E1B] border border-[#EAD7A4]'
+      : 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-900 border border-blue-200';
   }
 
   if (cloudBadgeEl && window.DatabaseService) {
     const isCloud = window.DatabaseService.isSupabaseConnected();
     cloudBadgeEl.innerHTML = isCloud
-      ? `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-emerald-700 font-semibold">Supabase Connected</span>`
-      : `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-amber-800 font-medium">Local Persistent Store</span>`;
+      ? `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-[#1F7A53] font-medium">Supabase Connected</span>`
+      : `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-[#7A5622] font-medium">Local Persistent Store</span>`;
   }
 
   // Unread notifications badge
@@ -285,20 +356,33 @@ function renderAdminHeader() {
     if (unreadNotifsBadge) {
       unreadNotifsBadge.textContent = count;
       unreadNotifsBadge.className = count > 0
-        ? 'px-2 py-0.5 rounded-full bg-red-600 text-white font-bold text-[10px] inline-flex items-center'
-        : 'hidden';
+        ? 'admin-pill-badge absolute -top-1.5 -right-1.5 min-w-[19px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none ring-2 ring-white'
+        : 'admin-pill-badge hidden';
     }
     if (settingsBadge) {
       settingsBadge.textContent = count;
       settingsBadge.className = count > 0
-        ? 'px-1.5 py-0.2 rounded-full bg-red-600 text-white font-bold text-[9px] inline-flex items-center'
-        : 'hidden';
+        ? 'admin-pill-badge min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none'
+        : 'admin-pill-badge hidden';
     }
     if (menuAlertsBadge) {
       menuAlertsBadge.textContent = count;
       menuAlertsBadge.className = count > 0
-        ? 'px-1.5 py-0.2 rounded-full bg-red-600 text-white font-bold text-[9px] inline-flex items-center'
-        : 'hidden';
+        ? 'admin-pill-badge min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none'
+        : 'admin-pill-badge hidden';
+    }
+  }
+
+  // Delayed Fee Records live terracotta badge (active/continuing students with >= 1 unpaid month)
+  const delayedBadge = document.getElementById('admin-tab-delayed-badge');
+  if (delayedBadge && typeof getDelayedFeeRecordsData === 'function') {
+    const delayedData = getDelayedFeeRecordsData();
+    const delayedCount = delayedData ? delayedData.delayedCount : 0;
+    if (delayedCount > 0) {
+      delayedBadge.textContent = delayedCount;
+      delayedBadge.classList.remove('hidden');
+    } else {
+      delayedBadge.classList.add('hidden');
     }
   }
 
@@ -325,20 +409,20 @@ function renderAdminHeader() {
   if (headerBinBadge) {
     headerBinBadge.textContent = binCount;
     headerBinBadge.className = binCount > 0
-      ? 'absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[9px] inline-flex items-center'
-      : 'hidden';
+      ? 'admin-pill-badge absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none ring-2 ring-white'
+      : 'admin-pill-badge hidden';
   }
   if (tabBinBadge) {
     tabBinBadge.textContent = binCount;
     tabBinBadge.className = binCount > 0
-      ? 'px-2 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[10px] inline-flex items-center'
-      : 'hidden';
+      ? 'admin-pill-badge min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none'
+      : 'admin-pill-badge hidden';
   }
   if (menuBinBadge) {
     menuBinBadge.textContent = binCount;
     menuBinBadge.className = binCount > 0
-      ? 'px-1.5 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[9px] inline-flex items-center'
-      : 'hidden';
+      ? 'admin-pill-badge min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none'
+      : 'admin-pill-badge hidden';
   }
 }
 
@@ -358,6 +442,9 @@ function renderAdminTabContent() {
       break;
     case 'fees':
       renderFeesManagementTab(container);
+      break;
+    case 'delayed':
+      renderDelayedFeeRecordsTab(container);
       break;
     case 'books':
       renderBooksManagementTab(container);
@@ -428,7 +515,7 @@ function renderOverviewTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Active Students</span>
-            <div class="admin-stat-icon-3d bg-pink-50 text-pink-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">🎓</div>
+            <div class="admin-stat-icon-3d bg-pink-50 text-pink-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('gradCap', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.activeStudents}</div>
           <div class="admin-stat-subtitle text-emerald" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #059669 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">LKG to Class 10 enrolled</div>
@@ -439,7 +526,7 @@ function renderOverviewTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Pending Enrollments</span>
-            <div class="admin-stat-icon-3d bg-amber-50 text-amber-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">📝</div>
+            <div class="admin-stat-icon-3d bg-amber-50 text-amber-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('clipboard', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #92400E !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.pendingEnrollments}</div>
           <div class="admin-stat-subtitle text-amber" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B45309 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Applications awaiting review</div>
@@ -450,7 +537,7 @@ function renderOverviewTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Fee Collections</span>
-            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">💳</div>
+            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('ledger', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #047857 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${overview.totalCollectedFees.toLocaleString()}</div>
           <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Verified receipts in ledger</div>
@@ -461,7 +548,7 @@ function renderOverviewTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Books Catalog</span>
-            <div class="admin-stat-icon-3d bg-blue-50 text-blue-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">📚</div>
+            <div class="admin-stat-icon-3d bg-blue-50 text-blue-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('book', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.booksCatalogCount}</div>
           <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">${overview.classesCount} active tuition grades</div>
@@ -472,7 +559,7 @@ function renderOverviewTab(container) {
       ${overview.recycleBinCount > 0 ? `
         <div class="bg-[#FAF6EE] border border-[#E8DEC8] rounded-2xl p-4 flex items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-2.5 text-brand-dark">
-            <span class="text-base">🗑️</span>
+            <span class="text-[#5C3D2E] inline-flex items-center">${window.sscIcon('trash', 'w-4 h-4')}</span>
             <span><strong>Recycle Bin:</strong> You have <strong>${overview.recycleBinCount}</strong> deleted item(s) in the trash.</span>
           </div>
           <button onclick="switchAdminTab('recyclebin')" class="px-3.5 py-1.5 rounded-xl bg-brand-dark hover:bg-black text-white font-semibold transition shrink-0">
@@ -670,10 +757,10 @@ function renderStudentsManagementTab(container) {
                   : !monthFee
                   ? `<span class="badge-3d-capsule bg-stone-100 text-stone-600 text-[10px]">Upcoming</span>`
                   : monthFee.status === 'Full Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-paid text-[10px]">✓ Full Paid</span>`
+                  ? `<span class="badge-3d-capsule badge-3d-paid text-[10px] inline-flex items-center gap-1">${window.sscIcon('check', 'w-3 h-3')}<span>Full Paid</span></span>`
                   : monthFee.status === 'Half Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-half text-[10px]">◑ Half Paid (Due: ₹${monthFee.balance})</span>`
-                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[10px]">⏳ Pending (Due: ₹${monthFee.balance})</span>`;
+                  ? `<span class="badge-3d-capsule badge-3d-half text-[10px] inline-flex items-center gap-1">${window.sscIcon('clock', 'w-3 h-3')}<span>Half Paid (Due: ₹${monthFee.balance})</span></span>`
+                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[10px] inline-flex items-center gap-1">${window.sscIcon('hourglass', 'w-3 h-3')}<span>Pending (Due: ₹${monthFee.balance})</span></span>`;
 
                 return `
                   <tr class="row-float-3d hover:bg-[#FAF7F2] transition ${isDisc ? 'opacity-75 bg-stone-50/60' : ''}">
@@ -703,25 +790,27 @@ function renderStudentsManagementTab(container) {
                       <div class="parent-contact-default">
                         <div class="font-bold text-xs text-brand-dark">${parentName}</div>
                         <div class="text-brand-muted font-mono text-[11px] flex items-center gap-1">
-                          <span class="text-[10px] text-stone-400">📞</span>
+                          <span class="text-stone-400 inline-flex items-center">${window.sscIcon('phone', 'w-3 h-3')}</span>
                           <span>${phone}</span>
                         </div>
                       </div>
                       <!-- Crisp Elevated Hover-Zoom Floating Card -->
                       <div class="parent-contact-preview-card" onclick="copyParentContact('${cleanPhone}', '${escapedParentName}', event)">
                         <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-[#EADBCE]/70">
-                          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-950 bg-amber-100/90 border border-amber-200/80 px-2 py-0.5 rounded-md flex items-center gap-1">
-                            <span>👨‍👧 Parent / Guardian</span>
+                          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-950 bg-amber-100/90 border border-amber-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                            ${window.sscIcon('users', 'w-3 h-3 text-[#5C3D2E]')}
+                            <span>Parent / Guardian</span>
                           </span>
-                          <span class="copy-hint-pill text-[10px] font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200/80 transition-colors">
-                            📋 Click to Copy
+                          <span class="copy-hint-pill text-[10px] font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200/80 transition-colors inline-flex items-center gap-1">
+                            ${window.sscIcon('copy', 'w-3 h-3')}
+                            <span>Click to Copy</span>
                           </span>
                         </div>
                         <div class="parent-name-title text-[15px] sm:text-[16px] font-bold text-brand-dark leading-snug">
                           ${parentName}
                         </div>
                         <div class="mt-1.5 flex items-center gap-2">
-                          <span class="text-emerald-700 text-sm">📞</span>
+                          <span class="text-emerald-700 inline-flex items-center">${window.sscIcon('phone', 'w-3.5 h-3.5')}</span>
                           <span class="parent-phone-title font-mono text-[18px] sm:text-[20px] font-extrabold text-emerald-900 tracking-wider">
                             ${cleanPhone || phone}
                           </span>
@@ -733,14 +822,14 @@ function renderStudentsManagementTab(container) {
                     <td class="py-3.5 px-4 font-semibold text-brand-dark whitespace-nowrap">${isDisc ? '—' : '₹' + s.monthlyFee}</td>
                     <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
                     <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
-                      <button onclick="openStudentModal(${s.id})" title="Fee History" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-brand-dark">
-                        📋
+                      <button onclick="openStudentModal(${s.id})" title="Fee History" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[#5C3D2E] inline-flex items-center justify-center">
+                        ${window.sscIcon('clipboard', 'w-3.5 h-3.5')}
                       </button>
-                      <button onclick="openEditStudentModal(${s.id})" title="Edit Details" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900">
-                        ✏️
+                      <button onclick="openEditStudentModal(${s.id})" title="Edit Details" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-[#5C3D2E] inline-flex items-center justify-center">
+                        ${window.sscIcon('pencil', 'w-3.5 h-3.5')}
                       </button>
-                      <button onclick="confirmDeleteStudentPrompt(${s.id}, '${s.name}')" title="Delete Student" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800">
-                        🗑️
+                      <button onclick="confirmDeleteStudentPrompt(${s.id}, '${s.name}')" title="Delete Student" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 inline-flex items-center justify-center">
+                        ${window.sscIcon('trash', 'w-3.5 h-3.5')}
                       </button>
                     </td>
                   </tr>
@@ -845,11 +934,12 @@ function renderFeesManagementTab(container) {
   const currentMonthName = monthNames[month - 1].full;
   const collectionRate = summary.expectedFee > 0 ? Math.round((summary.collectedFee / summary.expectedFee) * 100) : 0;
 
-  // Filter rows by ledger status filter
+  // Filter rows by ledger status filter (Exclude Discontinued, Not Joined, and Excused / Waived from Pending)
   const isPendingFeeRow = (r) => {
     const isDisc = r.status === 'Discontinued' || r.isDiscontinued;
     const isNotJoined = r.status === 'Not Joined' || r.isNotJoined;
-    if (isDisc || isNotJoined) return false;
+    const isExcused = r.status === 'Excused' || r.isWaived;
+    if (isDisc || isNotJoined || isExcused) return false;
     const st = (r.status || '').toLowerCase().trim();
     if (st === 'full paid' || st === 'paid' || st === 'cleared') return false;
     return st === 'pending' || st === 'half paid' || st === 'partial' || r.balance > 0;
@@ -857,13 +947,16 @@ function renderFeesManagementTab(container) {
 
   const notJoinedCount = rows.filter(r => r.status === 'Not Joined' || r.isNotJoined).length;
   const discontinuedCount = rows.filter(r => r.status === 'Discontinued' || r.isDiscontinued).length;
-  const continuingCount = rows.filter(r => r.status !== 'Discontinued' && !r.isDiscontinued && r.status !== 'Not Joined' && !r.isNotJoined).length;
+  const excusedCount = rows.filter(r => r.status === 'Excused' || r.isWaived).length;
+  const continuingCount = rows.filter(r => r.status !== 'Discontinued' && !r.isDiscontinued && r.status !== 'Not Joined' && !r.isNotJoined && r.status !== 'Excused' && !r.isWaived).length;
   const feePendingCount = rows.filter(isPendingFeeRow).length;
 
   const displayRows = rows.filter(r => {
     const isDisc = r.status === 'Discontinued' || r.isDiscontinued;
     const isNotJoined = r.status === 'Not Joined' || r.isNotJoined;
+    const isExcused = r.status === 'Excused' || r.isWaived;
     if (adminLedgerStatusFilter === 'fee_pending') return isPendingFeeRow(r);
+    if (adminLedgerStatusFilter === 'excused') return isExcused;
     if (adminLedgerStatusFilter === 'continuing') return !isDisc && !isNotJoined;
     if (adminLedgerStatusFilter === 'not_joined') return isNotJoined;
     if (adminLedgerStatusFilter === 'discontinued') return isDisc;
@@ -885,6 +978,7 @@ function renderFeesManagementTab(container) {
             <select onchange="changeLedgerStatusFilter(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
               <option value="all" ${adminLedgerStatusFilter === 'all' ? 'selected' : ''}>All (${rows.length})</option>
               <option value="fee_pending" ${adminLedgerStatusFilter === 'fee_pending' ? 'selected' : ''}>Pending Fee Only (${feePendingCount})</option>
+              ${excusedCount > 0 ? `<option value="excused" ${adminLedgerStatusFilter === 'excused' ? 'selected' : ''}>Excused / Waived (${excusedCount})</option>` : ''}
               <option value="continuing" ${adminLedgerStatusFilter === 'continuing' ? 'selected' : ''}>Continuing (${continuingCount})</option>
               ${notJoinedCount > 0 ? `<option value="not_joined" ${adminLedgerStatusFilter === 'not_joined' ? 'selected' : ''}>Not Joined (${notJoinedCount})</option>` : ''}
               <option value="discontinued" ${adminLedgerStatusFilter === 'discontinued' ? 'selected' : ''}>Discontinued (${discontinuedCount})</option>
@@ -943,7 +1037,7 @@ function renderFeesManagementTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Expected Fee (${currentMonthName})</span>
-            <div class="admin-stat-icon-3d bg-stone-100 text-brand-dark" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">📅</div>
+            <div class="admin-stat-icon-3d bg-stone-100 text-[#5C3D2E]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('calendar', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.expectedFee.toLocaleString()}</div>
           <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">${continuingCount} Continuing eligible students</div>
@@ -953,7 +1047,7 @@ function renderFeesManagementTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #047857 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Collected Amount</span>
-            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">💰</div>
+            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #047857 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.collectedFee.toLocaleString()}</div>
           <div class="admin-stat-subtitle text-emerald" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #059669 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Full: ${summary.fullPaidCount} • Partial: ${summary.halfPaidCount}</div>
@@ -963,7 +1057,7 @@ function renderFeesManagementTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B91C1C !important; text-transform: uppercase !important; line-height: 1.2 !important;">Pending Balance</span>
-            <div class="admin-stat-icon-3d bg-red-50 text-red-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">⚠️</div>
+            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #B91C1C !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.pendingFee.toLocaleString()}</div>
           <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #DC2626 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Pending: ${summary.pendingCount} students</div>
@@ -973,11 +1067,11 @@ function renderFeesManagementTab(container) {
              style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
           <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
             <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Collection Progress</span>
-            <div class="admin-stat-icon-3d bg-indigo-50 text-indigo-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important; font-size: 1rem !important;">📊</div>
+            <div class="admin-stat-icon-3d bg-indigo-50 text-indigo-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('chart', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${collectionRate}%</div>
           <div style="margin-left: 0 !important; padding-left: 4px !important;">
-            <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-bottom: 6px !important;">${notJoinedCount > 0 ? notJoinedCount + ' Not Joined • ' : ''}${discontinuedCount > 0 ? discontinuedCount + ' Discontinued (No Dues)' : 'Monthly billing cycle'}</div>
+            <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-bottom: 6px !important;">${notJoinedCount > 0 ? notJoinedCount + ' Not Joined • ' : ''}${excusedCount > 0 ? excusedCount + ' Excused • ' : ''}${discontinuedCount > 0 ? discontinuedCount + ' Discontinued (No Dues)' : 'Monthly billing cycle'}</div>
             <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
               <div class="bg-emerald-600 h-full rounded-full transition-all" style="width: ${collectionRate}%"></div>
             </div>
@@ -991,16 +1085,17 @@ function renderFeesManagementTab(container) {
           <table class="fee-ledger-table w-full text-left">
             <thead class="bg-[#FAF6EE] text-brand-muted uppercase tracking-wider border-b border-[#ECE2D2]">
               <tr>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Student Name & Status</th>
-                <th class="py-3 px-3.5 text-[12px] cursor-pointer select-none hover:text-brand-dark transition whitespace-nowrap" onclick="toggleLedgerClassSort()" title="Click to sort by Class (LKG → 10th / 10th → LKG)">
+                <th class="py-3 px-3 text-[11.5px] whitespace-nowrap">Student Name & Status</th>
+                <th class="py-3 px-2.5 text-[11.5px] cursor-pointer select-none hover:text-brand-dark transition whitespace-nowrap" onclick="toggleLedgerClassSort()" title="Click to sort by Class (LKG → 10th / 10th → LKG)">
                   Class <span class="text-[10px]">${adminLedgerSort === 'class-desc' ? '▼' : adminLedgerSort === 'class-asc' ? '▲' : '↕'}</span>
                 </th>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Monthly Fee</th>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Due Date</th>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Paid Date</th>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Paid / Due</th>
-                <th class="py-3 px-3.5 text-[12px] whitespace-nowrap">Fee Status</th>
-                <th class="py-3 px-3.5 text-right text-[12px] whitespace-nowrap">Actions</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Monthly Fee</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Due Date</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Paid Date</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Paid / Due</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Attendance &amp; Rule</th>
+                <th class="py-3 px-2.5 text-[11.5px] whitespace-nowrap">Fee Status</th>
+                <th class="py-3 px-3 text-right text-[11.5px] whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F4ECE1]">
@@ -1008,19 +1103,25 @@ function renderFeesManagementTab(container) {
                 const sortFn = window.sortStudentList || function(l) { return l; };
                 const sortedRows = sortFn(displayRows, adminLedgerSort);
                 return sortedRows.length === 0 ? `
-                  <tr><td colspan="8" class="text-center py-8 text-brand-muted">No student fee records found for ${currentMonthName} ${year}.</td></tr>
+                  <tr><td colspan="9" class="text-center py-8 text-brand-muted">No student fee records found for ${currentMonthName} ${year}.</td></tr>
                 ` : sortedRows.map(r => {
                 const isDisc = r.status === 'Discontinued' || r.isDiscontinued;
                 const isNotJoined = r.status === 'Not Joined' || r.isNotJoined;
+                const isExcused = r.status === 'Excused' || r.isWaived;
+                const hasAtt = r.attendancePct !== null && r.attendancePct !== undefined && r.attendancePct !== '';
+                const attLabel = hasAtt ? ` • ${r.attendancePct}%` : '';
+
                 const statusBadge = isDisc
                   ? `<span class="badge-3d-capsule bg-stone-100 text-stone-600 border border-stone-300 text-[11px] px-2.5 py-1">Discontinued</span>`
                   : isNotJoined
                   ? `<span class="badge-3d-capsule bg-stone-100 text-stone-500 border border-stone-300 text-[11px] px-2.5 py-1">Not Joined</span>`
+                  : isExcused
+                  ? `<span class="badge-3d-capsule bg-stone-100 text-stone-700 border border-stone-300 text-[11px] px-2.5 py-1" title="Excused / Waived for ${currentMonthName} ${year}">Excused (₹0)${attLabel}</span>`
                   : r.status === 'Full Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-paid text-[11px] px-2.5 py-1">✓ Full Paid</span>`
+                  ? `<span class="badge-3d-capsule badge-3d-paid text-[11px] px-2.5 py-1 inline-flex items-center gap-1">${window.sscIcon('check', 'w-3 h-3')}<span>Full Paid</span></span>`
                   : r.status === 'Half Paid'
-                  ? `<span class="badge-3d-capsule badge-3d-half text-[11px] px-2.5 py-1">◑ Half Paid</span>`
-                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[11px] px-2.5 py-1">⏳ Pending</span>`;
+                  ? `<span class="badge-3d-capsule badge-3d-half text-[11px] px-2.5 py-1 inline-flex items-center gap-1">${window.sscIcon('clock', 'w-3 h-3')}<span>Half Paid</span></span>`
+                  : `<span class="badge-3d-capsule badge-3d-unpaid text-[11px] px-2.5 py-1 inline-flex items-center gap-1">${window.sscIcon('hourglass', 'w-3 h-3')}<span>Pending</span></span>`;
 
                 const reminderUrl = window.SSCStore ? window.SSCStore.getWhatsAppReminderLink(r.studentId, year, month) : '#';
                 const studentObj = (window.SSCStore && typeof window.SSCStore.getStudentById === 'function')
@@ -1032,22 +1133,53 @@ function renderFeesManagementTab(container) {
 
                 // Two-Line Payment Summary (PAID / DUE)
                 const paidLine = r.paidAmount > 0
-                  ? `<div class="font-bold text-[14px] text-emerald-700 leading-tight">₹${r.paidAmount} Paid</div>`
-                  : `<div class="font-medium text-[13px] text-stone-400 leading-tight">₹0 Paid</div>`;
+                  ? `<div class="font-bold text-[13.5px] text-emerald-700 leading-tight">₹${r.paidAmount} Paid</div>`
+                  : `<div class="font-medium text-[12.5px] text-stone-400 leading-tight">₹0 Paid</div>`;
 
                 const dueLine = isDisc
-                  ? `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: —</div>`
-                  : isNotJoined
-                  ? `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: ₹0</div>`
+                  ? `<div class="font-medium text-[11.5px] text-stone-400 mt-0.5">Due: —</div>`
+                  : isNotJoined || isExcused
+                  ? `<div class="font-medium text-[11.5px] text-stone-500 mt-0.5">Due: ₹0</div>`
                   : r.balance > 0
-                  ? `<div class="font-bold text-[12px] text-red-700 mt-0.5">Due: ₹${r.balance}</div>`
-                  : `<div class="font-medium text-[12px] text-stone-400 mt-0.5">Due: ₹0</div>`;
+                  ? `<div class="font-bold text-[11.5px] text-red-700 mt-0.5">Due: ₹${r.balance}</div>`
+                  : `<div class="font-medium text-[11.5px] text-stone-400 mt-0.5">Due: ₹0</div>`;
+
+                // Attendance % + Fee Applicable vs Excused / Absent - No Fee control
+                const attendanceRuleHtml = (isDisc || isNotJoined)
+                  ? `<span class="text-stone-400 text-[12px]">—</span>`
+                  : `
+                    <div class="flex flex-col gap-1 min-w-[116px]">
+                      <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-semibold text-brand-muted uppercase tracking-wide">Att:</span>
+                        <input type="number"
+                               min="0"
+                               max="100"
+                               step="1"
+                               value="${hasAtt ? r.attendancePct : ''}"
+                               placeholder="%"
+                               title="Monthly Attendance % (0–100%, optional)"
+                               onchange="handleLedgerAttendanceChange(${r.studentId}, ${year}, ${month}, this.value)"
+                               class="w-12 px-1 py-0.5 text-[11px] font-mono font-bold text-brand-dark bg-[#FAF8F5] border border-[#DED4C7] rounded-md focus:bg-white focus:border-amber-500 outline-none text-center">
+                        <span class="text-[10.5px] font-bold text-brand-muted">%</span>
+                      </div>
+                      <select onchange="handleLedgerFeeRuleChange(${r.studentId}, ${year}, ${month}, this.value)"
+                              title="Set whether monthly tuition fee applies or is excused"
+                              class="text-[10.5px] font-bold rounded-md px-1.5 py-0.5 border cursor-pointer outline-none ${
+                                isExcused
+                                  ? 'bg-stone-100 text-stone-700 border-stone-300'
+                                  : 'bg-white text-brand-dark border-[#DED4C7] hover:border-stone-400'
+                              }">
+                        <option value="applicable" ${!isExcused ? 'selected' : ''}>Fee Applicable</option>
+                        <option value="excused" ${isExcused ? 'selected' : ''}>Excused (No Fee)</option>
+                      </select>
+                    </div>
+                  `;
 
                 return `
-                  <tr class="row-float-3d hover:bg-[#FAF7F2] transition ${isDisc || isNotJoined ? 'opacity-70 bg-stone-50/50' : ''}">
-                    <td class="py-3.5 px-3.5 font-bold text-brand-dark whitespace-nowrap">
+                  <tr class="row-float-3d hover:bg-[#FAF7F2] transition ${isDisc || isNotJoined || isExcused ? 'opacity-75 bg-stone-50/50' : ''}">
+                    <td class="py-3 px-3 font-bold text-brand-dark whitespace-nowrap">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-[14px] font-bold text-brand-dark">${studentName}</span>
+                        <span class="text-[13.5px] font-bold text-brand-dark">${studentName}</span>
                         ${isDisc ? `
                           <button onclick="toggleAdminStudentStatus(${r.studentId})"
                                   title="Click to mark as Continuing"
@@ -1066,21 +1198,22 @@ function renderFeesManagementTab(container) {
                           </button>
                         `}
                       </div>
-                      <span class="block text-[11px] font-normal text-brand-muted truncate max-w-[170px] mt-0.5">${studentDetail}</span>
+                      <span class="block text-[11px] font-normal text-brand-muted truncate max-w-[165px] mt-0.5">${studentDetail}</span>
                     </td>
-                    <td class="py-3.5 px-3.5 whitespace-nowrap">
+                    <td class="py-3 px-2.5 whitespace-nowrap">
                       <span class="badge-3d-inset text-[11px] font-bold px-2 py-0.5 rounded text-brand-dark">${studentClass}</span>
                     </td>
-                    <td class="py-3.5 px-3.5 font-bold text-brand-dark text-[14px] whitespace-nowrap">${isNotJoined ? '₹0' : isDisc ? '—' : '₹' + r.monthlyFee}</td>
-                    <td class="py-3.5 px-3.5 font-mono text-brand-dark text-[13px] whitespace-nowrap">${(isDisc || isNotJoined) ? '—' : formatCompactLedgerDate(r.dueDate)}</td>
-                    <td class="py-3.5 px-3.5 font-mono text-brand-muted text-[13px] whitespace-nowrap">${formatCompactLedgerDate(r.paidDate)}</td>
-                    <td class="py-3.5 px-3.5 whitespace-nowrap">
+                    <td class="py-3 px-2.5 font-bold text-brand-dark text-[13.5px] whitespace-nowrap">${isNotJoined ? '₹0' : isDisc ? '—' : isExcused ? `<span class="text-stone-400 line-through text-[11px] mr-1 font-normal">₹${r.regularMonthlyFee}</span><span class="text-stone-600">₹0</span>` : '₹' + r.monthlyFee}</td>
+                    <td class="py-3 px-2.5 font-mono text-brand-dark text-[12.5px] whitespace-nowrap">${(isDisc || isNotJoined || isExcused) ? '—' : formatCompactLedgerDate(r.dueDate)}</td>
+                    <td class="py-3 px-2.5 font-mono text-brand-muted text-[12.5px] whitespace-nowrap">${formatCompactLedgerDate(r.paidDate)}</td>
+                    <td class="py-3 px-2.5 whitespace-nowrap">
                       ${paidLine}
                       ${dueLine}
                     </td>
-                    <td class="py-3.5 px-3.5 whitespace-nowrap">${statusBadge}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap">
-                      <div class="fee-ledger-actions flex items-center justify-end gap-2 flex-nowrap">
+                    <td class="py-3 px-2.5 whitespace-nowrap">${attendanceRuleHtml}</td>
+                    <td id="ledger-status-cell-${r.studentId}" class="py-3 px-2.5 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                      <div class="fee-ledger-actions flex items-center justify-end gap-1.5 flex-nowrap">
                         ${isNotJoined ? `
                           <span class="text-stone-400 text-[13px] font-medium px-2">—</span>
                         ` : isDisc ? `
@@ -1088,6 +1221,12 @@ function renderFeesManagementTab(container) {
                                   class="btn-ledger-action btn-3d-tactile-sm bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold"
                                   title="Mark student as Continuing">
                             Reactivate
+                          </button>
+                        ` : isExcused && r.paidAmount <= 0 ? `
+                          <button onclick="handleLedgerFeeRuleChange(${r.studentId}, ${year}, ${month}, 'applicable')"
+                                  class="btn-ledger-action btn-3d-tactile-sm bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 font-semibold"
+                                  title="Restore monthly fee obligation for this month">
+                            Mark Applicable
                           </button>
                         ` : r.balance <= 0 ? `
                           <button onclick="openEditPaymentModal(${r.studentId}, ${year}, ${month})"
@@ -1178,6 +1317,60 @@ window.changeLedgerStatusFilter = function(newFilter) {
   if (container) renderFeesManagementTab(container);
 };
 
+window.handleLedgerAttendanceChange = function(studentId, year, month, rawValue) {
+  if (!window.SSCStore || typeof window.SSCStore.setStudentMonthAttendanceAndWaiver !== 'function') return;
+  const trimmed = String(rawValue === undefined || rawValue === null ? '' : rawValue).trim();
+  let attendancePct = null;
+  if (trimmed !== '') {
+    const parsed = Number(trimmed);
+    if (isNaN(parsed)) {
+      showGlobalToast('Attendance % must be a number between 0 and 100.', false);
+      return;
+    }
+    attendancePct = Math.max(0, Math.min(100, Math.round(parsed)));
+  }
+
+  try {
+    const res = window.SSCStore.setStudentMonthAttendanceAndWaiver(studentId, year, month, { attendancePct, silentRender: true });
+    // Update badge in place if Excused so clicking immediately into adjacent select never drops focus
+    const statusCell = document.getElementById(`ledger-status-cell-${Number(studentId)}`);
+    if (statusCell && res && res.monthStatus && (res.monthStatus.isWaived || res.monthStatus.status === 'Excused')) {
+      const attTxt = res.monthStatus.attendancePct !== null && res.monthStatus.attendancePct !== undefined
+        ? ` • ${res.monthStatus.attendancePct}%`
+        : '';
+      statusCell.innerHTML = `<span class="badge-3d-capsule bg-stone-100 text-stone-700 border border-stone-300 text-[11px] px-2.5 py-1">Excused (₹0)${attTxt}</span>`;
+    }
+    const student = window.SSCStore.getStudentById(Number(studentId));
+    const name = student ? student.name : 'Student';
+    showGlobalToast(
+      attendancePct !== null ? `Saved ${attendancePct}% attendance for ${name}.` : `Cleared attendance % for ${name}.`,
+      true
+    );
+    return res;
+  } catch (err) {
+    showGlobalToast(err.message || 'Failed to save attendance %.', false);
+  }
+};
+
+window.handleLedgerFeeRuleChange = function(studentId, year, month, ruleValue) {
+  if (!window.SSCStore || typeof window.SSCStore.setStudentMonthAttendanceAndWaiver !== 'function') return;
+  const isWaived = ruleValue === 'excused';
+  try {
+    const res = window.SSCStore.setStudentMonthAttendanceAndWaiver(studentId, year, month, { isWaived });
+    const student = window.SSCStore.getStudentById(Number(studentId));
+    const name = student ? student.name : 'Student';
+    showGlobalToast(
+      isWaived
+        ? `Marked ${name} as Excused (₹0) for selected month.`
+        : `Restored monthly Fee Applicable for ${name}.`,
+      true
+    );
+    return res;
+  } catch (err) {
+    showGlobalToast(err.message || 'Failed to update monthly fee rule.', false);
+  }
+};
+
 window.toggleAdminStudentStatus = function(studentId) {
   const updated = window.SSCStore ? window.SSCStore.toggleStudentStatus(studentId) : null;
   if (updated) {
@@ -1225,7 +1418,7 @@ window.copyParentContact = function(phone, parentName, event) {
       const hint = cell.querySelector('.copy-hint-pill');
       if (hint) {
         const origText = hint.innerHTML;
-        hint.innerHTML = '✓ Copied!';
+        hint.innerHTML = `${window.sscIcon('check', 'w-3 h-3')}<span>Copied!</span>`;
         hint.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
         setTimeout(() => {
           hint.innerHTML = origText;
@@ -1334,6 +1527,11 @@ window.handleLedgerWhatsApp = function(studentId, year, month) {
   const monthStr = `${monthNames[month - 1]} ${year}`;
   const rollNo = student.rollNo || student.roll_no || `SSC-${String(student.id).padStart(3, '0')}`;
 
+  if (feeData && (feeData.isWaived || feeData.status === 'Excused') && Number(feeData.paidAmount || 0) <= 0) {
+    showGlobalToast(`${student.name}'s fee for ${monthStr} is marked Excused (₹0). No payment due.`, true);
+    return;
+  }
+
   // Check if month is Paid / Cleared
   if (feeData && feeData.balance <= 0 && feeData.paidAmount > 0) {
     const lastTx = (feeData.transactions && feeData.transactions.length > 0)
@@ -1383,6 +1581,340 @@ window.handleLedgerWhatsApp = function(studentId, year, month) {
 };
 
 // ==========================================================================
+// 3B. DELAYED FEE RECORDS TAB (Active Students with >= 1 Unpaid Month)
+// ==========================================================================
+function parseJoiningDateParts(joiningDateStr, fallbackYear = 2026) {
+  let jYear = fallbackYear;
+  let jMonth = 1;
+  let jDay = 1;
+  const raw = joiningDateStr || '2026-06-01';
+  if (typeof raw === 'string' && raw.includes('-')) {
+    const parts = raw.split('-').map(Number);
+    jYear = parts[0] || fallbackYear;
+    jMonth = parts[1] || 1;
+    jDay = parts[2] || 1;
+  } else {
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+      jYear = d.getFullYear();
+      jMonth = d.getMonth() + 1;
+      jDay = d.getDate();
+    }
+  }
+  return { jYear, jMonth, jDay };
+}
+
+function getDelayedFeeRecordsData(referenceDate = new Date()) {
+  if (!window.SSCStore || typeof window.SSCStore.getStudents !== 'function') {
+    return { records: [], delayedCount: 0, totalPendingMonths: 0, totalPendingAmount: 0 };
+  }
+
+  const currentYear = referenceDate.getFullYear();
+  const currentMonth = referenceDate.getMonth() + 1; // 1 to 12
+  const monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  let nextMonth = currentMonth + 1;
+  let nextYear = currentYear;
+  if (nextMonth > 12) {
+    nextMonth = 1;
+    nextYear++;
+  }
+
+  const students = window.SSCStore.getStudents() || [];
+  const delayedRecords = [];
+  let totalPendingMonthsAll = 0;
+  let totalPendingAmountAll = 0;
+
+  students.forEach(s => {
+    // Only include active / continuing students
+    if (!s || s.status === 'discontinued' || s.status === 'inactive') return;
+
+    const { jYear, jMonth } = parseJoiningDateParts(s.joiningDate || s.joining_date, currentYear);
+
+    // Skip students joining strictly after current month
+    if (jYear > currentYear || (jYear === currentYear && jMonth > currentMonth)) return;
+
+    const monthTimeline = [];
+    let pendingMonthsCount = 0;
+    let totalPendingFee = 0;
+
+    let y = jYear;
+    let m = jMonth;
+    while (y < currentYear || (y === currentYear && m <= currentMonth)) {
+      const feeData = window.SSCStore.getStudentMonthFee(s.id, y, m);
+      if (feeData && !feeData.isNotJoined && !feeData.isDiscontinued) {
+        const isExcused = Boolean(feeData.isWaived || feeData.status === 'Excused');
+        const balance = isExcused ? 0 : Number(feeData.balance || 0);
+        const paidAmount = Number(feeData.paidAmount || 0);
+        const monthlyFee = isExcused ? 0 : Number(feeData.monthlyFee || s.monthlyFee || 0);
+
+        // Exclude Excused / Waived months from unpaid count & overdue totals
+        if (!isExcused && balance > 0) {
+          pendingMonthsCount++;
+          totalPendingFee += balance;
+        }
+
+        const isPaid = !isExcused && balance === 0 && paidAmount > 0;
+        const isPartial = !isExcused && balance > 0 && paidAmount > 0;
+
+        monthTimeline.push({
+          year: y,
+          month: m,
+          monthFull: monthNamesFull[m - 1],
+          monthShort: monthNamesShort[m - 1],
+          monthLabel: `${monthNamesFull[m - 1]} ${y}`,
+          lastDate: isExcused ? '—' : (feeData.dueDateDisplay || `${monthNamesShort[m - 1]} ${y}`),
+          paymentDate: isExcused ? '—' : ((feeData.paidDateDisplay && feeData.paidDateDisplay !== '—') ? feeData.paidDateDisplay : '—'),
+          status: isExcused ? 'Excused' : isPaid ? 'Paid' : isPartial ? 'Partial' : 'Pending',
+          isWaived: isExcused,
+          attendancePct: feeData.attendancePct !== undefined ? feeData.attendancePct : null,
+          monthlyFee,
+          paidAmount,
+          balance
+        });
+      }
+
+      m++;
+      if (m > 12) {
+        m = 1;
+        y++;
+      }
+    }
+
+    if (pendingMonthsCount > 0) {
+      totalPendingMonthsAll += pendingMonthsCount;
+      totalPendingAmountAll += totalPendingFee;
+
+      const dueDateDisplay = typeof window.calculateStudentMonthlyDueDate === 'function'
+        ? window.calculateStudentMonthlyDueDate(s, currentYear, currentMonth)
+        : (monthTimeline.length > 0 ? monthTimeline[monthTimeline.length - 1].lastDate : `10 ${monthNamesShort[currentMonth - 1]} ${currentYear}`);
+
+      const nextMonthDueDate = typeof window.calculateStudentMonthlyDueDate === 'function'
+        ? window.calculateStudentMonthlyDueDate(s, nextYear, nextMonth)
+        : `10 ${monthNamesShort[nextMonth - 1]} ${nextYear}`;
+
+      delayedRecords.push({
+        studentId: s.id,
+        rollNo: s.rollNo || s.roll_no || `SSC-${String(s.id).padStart(3, '0')}`,
+        name: s.name || 'Student',
+        class: s.class || 'Class',
+        parentName: s.parentName || s.fatherName || 'Parent',
+        phone: s.phone || '',
+        monthlyFee: Number(s.monthlyFee || 0),
+        joiningDate: s.joiningDate || s.joining_date || '2026-06-01',
+        pendingMonthsCount,
+        totalPendingFee,
+        dueDate: dueDateDisplay,
+        nextMonthDueDate,
+        monthTimeline,
+        pendingMonthLabels: monthTimeline.filter(item => item.status !== 'Paid' && item.status !== 'Excused' && !item.isWaived).map(item => `${item.monthShort} ${item.year}`)
+      });
+    }
+  });
+
+  // Helper to compare class grades deterministically without extra allocations
+  const getGradeOrder = (cls) => {
+    const str = String(cls || '').toLowerCase();
+    if (str.includes('lkg')) return -2;
+    if (str.includes('ukg')) return -1;
+    const match = str.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 99;
+  };
+
+  // Sort by highest pending months first, then highest total pending fee, then class ascending
+  delayedRecords.sort((a, b) => {
+    if (b.pendingMonthsCount !== a.pendingMonthsCount) {
+      return b.pendingMonthsCount - a.pendingMonthsCount;
+    }
+    if (b.totalPendingFee !== a.totalPendingFee) {
+      return b.totalPendingFee - a.totalPendingFee;
+    }
+    const gradeDiff = getGradeOrder(a.class) - getGradeOrder(b.class);
+    if (gradeDiff !== 0) return gradeDiff;
+    return String(a.name).localeCompare(String(b.name));
+  });
+
+  return {
+    records: delayedRecords,
+    delayedCount: delayedRecords.length,
+    totalPendingMonths: totalPendingMonthsAll,
+    totalPendingAmount: totalPendingAmountAll,
+    currentYear,
+    currentMonth,
+    nextYear,
+    nextMonth
+  };
+}
+window.getDelayedFeeRecordsData = getDelayedFeeRecordsData;
+
+function getDelayedTableRowsMarkup(records) {
+  if (!records || records.length === 0) {
+    return `
+      <tr>
+        <td colspan="7" class="text-center py-10 text-emerald-800 font-medium bg-emerald-50/40">
+          <span class="inline-flex items-center justify-center gap-2">
+            ${window.sscIcon('checkCircle', 'w-4 h-4 text-emerald-700')}
+            <span>No delayed fee records match your view. All active tuition accounts are clear!</span>
+          </span>
+        </td>
+      </tr>
+    `;
+  }
+
+  return records.map(r => {
+    const pendingHint = r.pendingMonthLabels.join(', ');
+    return `
+      <tr class="row-float-3d hover:bg-[#FAF7F2] transition">
+        <td class="font-bold text-brand-dark whitespace-nowrap">
+          <div class="text-[14px] font-bold text-brand-dark leading-tight">${r.name}</div>
+          <div class="font-mono text-[11px] font-semibold text-brand-muted mt-0.5">${r.rollNo}</div>
+        </td>
+        <td class="whitespace-nowrap">
+          <span class="badge-3d-inset text-[11px] font-bold px-2.5 py-0.5 rounded text-brand-dark">${r.class}</span>
+        </td>
+        <td class="font-semibold text-brand-dark text-[14px] whitespace-nowrap">
+          ₹${r.monthlyFee.toLocaleString()}
+        </td>
+        <td class="whitespace-nowrap" title="Pending months: ${pendingHint}">
+          <span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full bg-red-100 text-red-800 border border-red-300 font-extrabold text-xs shadow-2xs">
+            ${r.pendingMonthsCount}
+          </span>
+        </td>
+        <td class="font-mono text-brand-dark text-[13px] whitespace-nowrap">
+          ${r.dueDate}
+        </td>
+        <td class="whitespace-nowrap">
+          <span class="font-extrabold text-[15px] text-red-700">₹${r.totalPendingFee.toLocaleString()}</span>
+        </td>
+        <td class="text-right whitespace-nowrap">
+          <button onclick="openDelayedFeeNoticeModal(${r.studentId})"
+                  class="btn-3d-tactile-sm px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  title="Preview & Share Official Fee Notice for ${r.name}">
+            ${window.sscIcon('file', 'w-3.5 h-3.5 text-[#5C3D2E]')}
+            <span>Notice</span>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.handleDelayedSearch = function(val) {
+  adminDelayedSearch = (val || '').toLowerCase().trim();
+  const tbody = document.getElementById('delayed-records-tbody');
+  if (!tbody) return;
+
+  const data = getDelayedFeeRecordsData();
+  const filtered = adminDelayedSearch
+    ? data.records.filter(r =>
+        r.name.toLowerCase().includes(adminDelayedSearch) ||
+        r.rollNo.toLowerCase().includes(adminDelayedSearch) ||
+        r.class.toLowerCase().includes(adminDelayedSearch) ||
+        (r.parentName && r.parentName.toLowerCase().includes(adminDelayedSearch))
+      )
+    : data.records;
+
+  tbody.innerHTML = getDelayedTableRowsMarkup(filtered);
+};
+
+function renderDelayedFeeRecordsTab(container) {
+  const { records, delayedCount, totalPendingMonths, totalPendingAmount } = getDelayedFeeRecordsData();
+
+  const filtered = adminDelayedSearch
+    ? records.filter(r =>
+        r.name.toLowerCase().includes(adminDelayedSearch) ||
+        r.rollNo.toLowerCase().includes(adminDelayedSearch) ||
+        r.class.toLowerCase().includes(adminDelayedSearch) ||
+        (r.parentName && r.parentName.toLowerCase().includes(adminDelayedSearch))
+      )
+    : records;
+
+  container.innerHTML = `
+    <div class="space-y-6">
+      <!-- Title & Quick Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-brand-dark">Delayed Fee Records</h3>
+          <p class="text-xs text-brand-muted">Continuing students with unpaid or overdue monthly tuition fees up through the current month (sorted by highest overdue).</p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="relative">
+            <input type="text"
+                   id="delayed-records-search"
+                   value="${adminDelayedSearch}"
+                   oninput="handleDelayedSearch(this.value)"
+                   placeholder="Search student, roll no, class..."
+                   class="w-64 sm:w-72 pl-9 pr-3.5 py-2 rounded-xl border border-[#DED4C7] bg-white text-xs text-brand-dark focus:ring-2 focus:ring-amber-300 outline-none">
+            <span class="absolute left-3 top-2.5 text-[#705E53] pointer-events-none">${window.sscIcon('search', 'w-3.5 h-3.5')}</span>
+          </div>
+          <button onclick="switchAdminTab('fees')" class="px-4 py-2 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#DED4C7] text-xs font-semibold text-[#3B2314] transition cursor-pointer inline-flex items-center gap-1.5">
+            ${window.sscIcon('ledger', 'w-3.5 h-3.5 text-[#5C3D2E]')}
+            <span>Open Fee Ledger</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Top Summary Cards -->
+      <div class="admin-stats-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 16px !important; width: 100% !important; margin-bottom: 1.5rem !important;">
+        <div class="admin-stat-card-3d"
+             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(185,28,28,0.28) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
+          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
+            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B91C1C !important; text-transform: uppercase !important; line-height: 1.2 !important;">Delayed Students Count</span>
+            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
+          </div>
+          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #B91C1C !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${delayedCount}</div>
+          <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #DC2626 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Continuing students with pending fee</div>
+        </div>
+
+        <div class="admin-stat-card-3d"
+             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(180,83,9,0.28) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
+          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
+            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B45309 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Total Pending Months</span>
+            <div class="admin-stat-icon-3d bg-amber-50 text-amber-800" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('hourglass', 'w-[18px] h-[18px]')}</div>
+          </div>
+          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #92400E !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${totalPendingMonths}</div>
+          <div class="admin-stat-subtitle text-amber" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B45309 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Unpaid student-months to collect</div>
+        </div>
+
+        <div class="admin-stat-card-3d"
+             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(153,27,27,0.3) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
+          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
+            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #991B1B !important; text-transform: uppercase !important; line-height: 1.2 !important;">Total Pending Fee (₹)</span>
+            <div class="admin-stat-icon-3d bg-rose-50 text-rose-800" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
+          </div>
+          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #991B1B !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${totalPendingAmount.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B91C1C !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Combined overdue balance due</div>
+        </div>
+      </div>
+
+      <!-- Delayed Fee Records Table -->
+      <div class="bg-white rounded-3xl border border-[#ECE2D2] overflow-hidden shadow-xs">
+        <div class="overflow-x-auto" style="-webkit-overflow-scrolling: touch; width: 100%; display: block;">
+          <table class="delayed-records-table w-full text-left">
+            <thead class="bg-[#FAF6EE] text-brand-muted uppercase tracking-wider border-b border-[#ECE2D2]">
+              <tr>
+                <th class="whitespace-nowrap">Name</th>
+                <th class="whitespace-nowrap">Class</th>
+                <th class="whitespace-nowrap">Fees</th>
+                <th class="whitespace-nowrap">Months</th>
+                <th class="whitespace-nowrap">Due Date</th>
+                <th class="whitespace-nowrap">Total Pending Fee</th>
+                <th class="text-right whitespace-nowrap">Notice</th>
+              </tr>
+            </thead>
+            <tbody id="delayed-records-tbody" class="divide-y divide-[#F4ECE1]">
+              ${getDelayedTableRowsMarkup(filtered)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+window.renderDelayedFeeRecordsTab = renderDelayedFeeRecordsTab;
+
+// ==========================================================================
 // 4. BOOKS MANAGEMENT TAB (Structured Add/Edit, Price & Stock Status)
 // ==========================================================================
 function renderBooksManagementTab(container) {
@@ -1409,8 +1941,9 @@ function renderBooksManagementTab(container) {
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.isFree ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
                   ${b.category || (b.isFree ? 'FREE MATERIAL' : 'PHYSICAL BOOK')}
                 </span>
-                <span class="text-xs font-semibold ${b.isAvailable ? 'text-emerald-600' : 'text-red-500'}">
-                  ${b.isAvailable ? '● In Stock' : '○ Out of Stock'}
+                <span class="text-xs font-semibold inline-flex items-center gap-1.5 ${b.isAvailable ? 'text-emerald-600' : 'text-red-500'}">
+                  <span class="w-2 h-2 rounded-full ${b.isAvailable ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+                  <span>${b.isAvailable ? 'In Stock' : 'Out of Stock'}</span>
                 </span>
               </div>
               <h4 class="font-serif font-bold text-lg text-brand-dark mb-1">${b.title}</h4>
@@ -1473,8 +2006,8 @@ function renderClassesManagementTab(container) {
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">${c.tag || 'Academic Program'}</span>
-                  <span class="text-xs font-bold ${c.isActive ? 'text-emerald-700' : 'text-stone-400'}">
-                    ${c.isActive ? '✓ Active' : '✕ Inactive'}
+                  <span class="text-xs font-bold inline-flex items-center gap-1 ${c.isActive ? 'text-emerald-700' : 'text-stone-400'}">
+                    ${c.isActive ? `${window.sscIcon('check', 'w-3.5 h-3.5')}<span>Active</span>` : `${window.sscIcon('x', 'w-3.5 h-3.5')}<span>Inactive</span>`}
                   </span>
                 </div>
                 <h4 class="font-serif font-bold text-xl text-brand-dark mb-1">${c.name}</h4>
@@ -1577,8 +2110,8 @@ function renderEnrollmentsTab(container) {
                     <button onclick="reviewEnrollmentModal('${e.requestId}')" class="btn-3d-tactile-sm px-2.5 py-1 rounded bg-brand-dark hover:bg-black text-white text-[11px] font-semibold">
                       Review / Action
                     </button>
-                    <button onclick="handleDeleteEnrollmentPrompt('${e.requestId}', '${encodeURIComponent(e.studentName)}')" title="Move to Recycle Bin" class="btn-3d-tactile-sm p-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold">
-                      🗑️
+                    <button onclick="handleDeleteEnrollmentPrompt('${e.requestId}', '${encodeURIComponent(e.studentName)}')" title="Move to Recycle Bin" class="btn-3d-tactile-sm p-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 inline-flex items-center justify-center">
+                      ${window.sscIcon('trash', 'w-3.5 h-3.5')}
                     </button>
                   </td>
                 </tr>
@@ -1663,18 +2196,20 @@ function renderStaffManagementTab(container) {
                     </td>
                     <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
                       ${s.status === 'pending' ? `
-                        <button onclick="handleApproveStaff('${s.id}')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition">
-                          ✓ Approve
+                        <button onclick="handleApproveStaff('${s.id}')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition inline-flex items-center gap-1">
+                          ${window.sscIcon('check', 'w-3 h-3')}
+                          <span>Approve</span>
                         </button>
-                        <button onclick="handleRejectStaff('${s.id}')" class="px-2.5 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold transition">
-                          ✕ Reject
+                        <button onclick="handleRejectStaff('${s.id}')" class="px-2.5 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                          ${window.sscIcon('x', 'w-3 h-3')}
+                          <span>Reject</span>
                         </button>
                       ` : !isPrimaryAdmin ? `
                         <button onclick="toggleStaffRole('${s.id}', '${s.role === 'staff' ? 'admin' : 'staff'}')" class="px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200 text-brand-dark text-[11px] font-medium transition">
                           ${s.role === 'staff' ? 'Make Admin' : 'Demote'}
                         </button>
-                        <button onclick="handleDeleteStaffPrompt('${s.id}', '${encodeURIComponent(s.fullName)}')" title="Move to Recycle Bin" class="p-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold transition">
-                          🗑️
+                        <button onclick="handleDeleteStaffPrompt('${s.id}', '${encodeURIComponent(s.fullName)}')" title="Move to Recycle Bin" class="p-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 inline-flex items-center justify-center transition">
+                          ${window.sscIcon('trash', 'w-3.5 h-3.5')}
                         </button>
                       ` : `
                         <span class="text-brand-muted text-[11px]">Primary Director</span>
@@ -1741,7 +2276,8 @@ function renderNotificationsTab(container) {
         <div class="flex flex-wrap items-center gap-2">
           ${notifs.length > 0 ? `
             <button onclick="handleClearAllNotifications()" class="px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-red-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-              <span>🗑️ Clear All</span>
+              ${window.sscIcon('trash', 'w-3.5 h-3.5')}
+              <span>Clear All</span>
             </button>
             <button onclick="handleClearReadNotifications()" class="px-3.5 py-2 rounded-xl border border-[#ECE2D2] bg-white hover:bg-stone-50 text-brand-dark text-xs font-semibold transition">
               Clear Read
@@ -1756,8 +2292,8 @@ function renderNotificationsTab(container) {
       <div class="space-y-3">
         ${notifs.length === 0 ? `
           <div class="bg-white p-12 rounded-3xl text-center text-brand-muted border border-[#ECE2D2] shadow-xs">
-            <div class="w-12 h-12 rounded-2xl bg-[#FAF6EE] text-brand-muted flex items-center justify-center text-2xl mx-auto mb-2">
-              🔔
+            <div class="w-12 h-12 rounded-2xl bg-[#FAF6EE] text-[#5C3D2E] border border-[#EAE2D7] flex items-center justify-center mx-auto mb-2">
+              ${window.sscIcon('bell', 'w-6 h-6')}
             </div>
             <p class="font-bold text-brand-dark text-sm">No notifications available</p>
             <p class="text-xs text-brand-muted mt-0.5">You're all caught up! New student signups and fee payments will appear here.</p>
@@ -1766,11 +2302,11 @@ function renderNotificationsTab(container) {
           <div class="bg-white rounded-2xl p-4 border ${n.isRead ? 'border-[#ECE2D2] opacity-80' : 'border-amber-300 bg-amber-50/30'} flex items-start justify-between gap-4 transition shadow-xs">
             <div class="flex items-start gap-3">
               <div class="w-8 h-8 rounded-lg ${
-                n.type === 'enrollment' ? 'bg-amber-100 text-amber-800' :
+                n.type === 'enrollment' ? 'bg-amber-100 text-[#5C3D2E]' :
                 n.type === 'payment' ? 'bg-emerald-100 text-emerald-800' :
-                n.type === 'staff' ? 'bg-purple-100 text-purple-800' : 'bg-stone-100 text-brand-dark'
-              } flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">
-                ${n.type === 'enrollment' ? '📝' : n.type === 'payment' ? '💳' : n.type === 'staff' ? '👥' : '🔔'}
+                n.type === 'staff' ? 'bg-purple-100 text-[#5C3D2E]' : 'bg-stone-100 text-[#5C3D2E]'
+              } flex items-center justify-center shrink-0 mt-0.5">
+                ${window.sscIcon(n.type === 'enrollment' ? 'clipboard' : n.type === 'payment' ? 'ledger' : n.type === 'staff' ? 'users' : 'bell', 'w-4 h-4')}
               </div>
               <div>
                 <h5 class="text-xs font-bold text-brand-dark">${n.title}</h5>
@@ -1862,7 +2398,8 @@ function renderRecycleBinTab(container) {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-serif text-2xl font-bold text-brand-dark flex items-center gap-2.5">
-            <span>🗑️ Recycle Bin Portal</span>
+            ${window.sscIcon('trash', 'w-5 h-5 text-[#5C3D2E]')}
+            <span>Recycle Bin Portal</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-200 text-stone-800 font-sans">${items.length}</span>
           </h3>
           <p class="text-xs text-brand-muted mt-0.5">
@@ -1871,7 +2408,8 @@ function renderRecycleBinTab(container) {
         </div>
         ${items.length > 0 ? `
           <button onclick="handleEmptyRecycleBin()" class="px-4 py-2.5 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-red-800 text-xs font-bold transition flex items-center gap-2 shadow-2xs self-start">
-            <span>⚠️ Empty Recycle Bin</span>
+            ${window.sscIcon('alert', 'w-3.5 h-3.5')}
+            <span>Empty Recycle Bin</span>
           </button>
         ` : ''}
       </div>
@@ -1879,12 +2417,12 @@ function renderRecycleBinTab(container) {
       <!-- Filter Pills -->
       <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
         ${[
-          { id: 'all', label: 'All Items', icon: '📦' },
-          { id: 'student', label: 'Students', icon: '🎓' },
-          { id: 'book', label: 'Books', icon: '📚' },
-          { id: 'class', label: 'Classes', icon: '🏫' },
-          { id: 'enrollment', label: 'Enrollments', icon: '📝' },
-          { id: 'staff', label: 'Staff Accounts', icon: '👥' }
+          { id: 'all', label: 'All Items', icon: 'package' },
+          { id: 'student', label: 'Students', icon: 'gradCap' },
+          { id: 'book', label: 'Books', icon: 'book' },
+          { id: 'class', label: 'Classes', icon: 'school' },
+          { id: 'enrollment', label: 'Enrollments', icon: 'clipboard' },
+          { id: 'staff', label: 'Staff Accounts', icon: 'users' }
         ].map(cat => {
           const isSelected = adminRecycleFilter === cat.id;
           const count = counts[cat.id] || 0;
@@ -1892,10 +2430,11 @@ function renderRecycleBinTab(container) {
             <button onclick="filterRecycleBin('${cat.id}')"
                     class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 border ${
                       isSelected
-                        ? 'bg-brand-dark text-white border-brand-dark shadow-xs'
-                        : 'bg-white hover:bg-[#FAF7F2] text-brand-dark border-[#ECE2D2]'
+                        ? 'bg-[#26150A] text-white border-[#26150A] shadow-xs'
+                        : 'bg-white hover:bg-[#FAF6F0] text-[#3B2314] border-[#EAE2D7]'
                     }">
-              <span>${cat.icon} ${cat.label}</span>
+              ${window.sscIcon(cat.icon, `w-3.5 h-3.5 ${isSelected ? 'text-[#FAF6F0]' : 'text-[#5C3D2E]'}`)}
+              <span>${cat.label}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-amber-400 text-brand-dark' : 'bg-stone-100 text-stone-700'}">${count}</span>
             </button>
           `;
@@ -1906,8 +2445,8 @@ function renderRecycleBinTab(container) {
       <div class="bg-white rounded-3xl border border-[#ECE2D2] overflow-hidden shadow-xs">
         ${filtered.length === 0 ? `
           <div class="p-12 text-center">
-            <div class="w-16 h-16 rounded-3xl bg-[#FAF6EE] text-brand-muted flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
-              🗑️
+            <div class="w-16 h-16 rounded-3xl bg-[#FAF6EE] text-[#5C3D2E] border border-[#EAE2D7] flex items-center justify-center mx-auto mb-3 shadow-inner">
+              ${window.sscIcon('trash', 'w-7 h-7')}
             </div>
             <h4 class="font-serif font-bold text-lg text-brand-dark">Recycle Bin is Empty</h4>
             <p class="text-xs text-brand-muted mt-1 max-w-sm mx-auto">
@@ -1920,20 +2459,20 @@ function renderRecycleBinTab(container) {
           <div class="divide-y divide-[#F4ECE1]">
             ${filtered.map(item => {
               const typeBadge = {
-                student: { bg: 'bg-amber-100 text-amber-900 border-amber-300', icon: '🎓', label: 'Student' },
-                book: { bg: 'bg-blue-100 text-blue-900 border-blue-300', icon: '📚', label: 'Book' },
-                class: { bg: 'bg-purple-100 text-purple-900 border-purple-300', icon: '🏫', label: 'Class' },
-                enrollment: { bg: 'bg-emerald-100 text-emerald-900 border-emerald-300', icon: '📝', label: 'Enrollment' },
-                staff: { bg: 'bg-rose-100 text-rose-900 border-rose-300', icon: '👥', label: 'Staff' }
-              }[item.itemType] || { bg: 'bg-stone-100 text-stone-800 border-stone-300', icon: '📄', label: 'Item' };
+                student: { bg: 'bg-amber-100 text-amber-900 border-amber-300', icon: 'gradCap', label: 'Student' },
+                book: { bg: 'bg-blue-100 text-blue-900 border-blue-300', icon: 'book', label: 'Book' },
+                class: { bg: 'bg-purple-100 text-purple-900 border-purple-300', icon: 'school', label: 'Class' },
+                enrollment: { bg: 'bg-emerald-100 text-emerald-900 border-emerald-300', icon: 'clipboard', label: 'Enrollment' },
+                staff: { bg: 'bg-rose-100 text-rose-900 border-rose-300', icon: 'users', label: 'Staff' }
+              }[item.itemType] || { bg: 'bg-stone-100 text-stone-800 border-stone-300', icon: 'file', label: 'Item' };
 
               const deletedDateStr = item.deletedAt ? new Date(item.deletedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently';
 
               return `
                 <div class="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-[#FAF7F2] transition">
                   <div class="flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-[#FAF6EE] border border-[#ECE2D2] flex items-center justify-center text-lg shrink-0 mt-0.5">
-                      ${typeBadge.icon}
+                    <div class="w-10 h-10 rounded-2xl bg-[#FAF6EE] border border-[#ECE2D2] text-[#5C3D2E] flex items-center justify-center shrink-0 mt-0.5">
+                      ${window.sscIcon(typeBadge.icon, 'w-5 h-5')}
                     </div>
                     <div>
                       <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -1944,8 +2483,8 @@ function renderRecycleBinTab(container) {
                       </div>
                       <p class="text-xs text-brand-muted leading-relaxed">${item.subtitle}</p>
                       <div class="flex flex-wrap items-center gap-3 text-[11px] text-stone-400 mt-1.5 font-mono">
-                        <span>🕒 Deleted: ${deletedDateStr}</span>
-                        ${item.deletedBy ? `<span>👤 By: ${item.deletedBy}</span>` : ''}
+                        <span class="inline-flex items-center gap-1">${window.sscIcon('clock', 'w-3 h-3')}<span>Deleted: ${deletedDateStr}</span></span>
+                        ${item.deletedBy ? `<span class="inline-flex items-center gap-1">${window.sscIcon('user', 'w-3 h-3')}<span>By: ${item.deletedBy}</span></span>` : ''}
                       </div>
                     </div>
                   </div>
@@ -1953,11 +2492,13 @@ function renderRecycleBinTab(container) {
                   <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
                     <button onclick="handleRestoreBinItem('${item.binId}', '${encodeURIComponent(item.title)}')"
                             class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
-                      <span>↩️ Restore</span>
+                      ${window.sscIcon('undo', 'w-3.5 h-3.5')}
+                      <span>Restore</span>
                     </button>
                     <button onclick="handlePermanentDeleteBinItem('${item.binId}', '${encodeURIComponent(item.title)}')"
                             class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs font-semibold transition flex items-center gap-1.5">
-                      <span>🗑️ Delete Forever</span>
+                      ${window.sscIcon('trash', 'w-3.5 h-3.5')}
+                      <span>Delete Forever</span>
                     </button>
                   </div>
                 </div>
@@ -1991,7 +2532,7 @@ function handleRestoreBinItem(binId, encodedTitle) {
 
 function handlePermanentDeleteBinItem(binId, encodedTitle) {
   const title = decodeURIComponent(encodedTitle);
-  if (confirm(`Permanently delete "${title}"?\n\n⚠️ Caution: This will permanently purge this record from the database. This action CANNOT be undone.`)) {
+  if (confirm(`Permanently delete "${title}"?\n\nCaution: This will permanently purge this record from the database. This action CANNOT be undone.`)) {
     const result = window.SSCStore ? window.SSCStore.permanentDeleteFromRecycleBin(binId) : { success: false };
     if (result.success) {
       showGlobalToast(`"${title}" permanently deleted.`, false);
@@ -2005,7 +2546,7 @@ function handlePermanentDeleteBinItem(binId, encodedTitle) {
 function handleEmptyRecycleBin() {
   const count = window.SSCStore ? window.SSCStore.getRecycleBinCount() : 0;
   if (count === 0) return;
-  if (confirm(`Empty entire Recycle Bin?\n\n⚠️ Caution: This will permanently delete ALL ${count} items in the trash across Students, Books, Classes, Enrollments, and Staff.\n\nThis CANNOT be undone. Proceed?`)) {
+  if (confirm(`Empty entire Recycle Bin?\n\nCaution: This will permanently delete ALL ${count} items in the trash across Students, Books, Classes, Enrollments, and Staff.\n\nThis CANNOT be undone. Proceed?`)) {
     window.SSCStore.emptyRecycleBin();
     showGlobalToast(`Recycle bin emptied (${count} items purged).`, false);
     const container = document.getElementById('admin-tab-content-area');
@@ -2032,14 +2573,15 @@ function renderSettingsTab(container) {
       <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#ECE2D2] shadow-xs">
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#F4ECE1]">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold">⚡</div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 shrink-0">${window.sscIcon('zap', 'w-5 h-5')}</div>
             <div>
               <h4 class="font-bold text-brand-dark text-base">Supabase Cloud Database (PostgreSQL)</h4>
               <p class="text-xs text-brand-muted">Managed cloud backend with Row Level Security & Auth</p>
             </div>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold ${isCloud ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">
-            ${isCloud ? '● Connected' : '○ Offline / Local Mode'}
+          <span class="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 ${isCloud ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">
+            <span class="w-2 h-2 rounded-full ${isCloud ? 'bg-emerald-500' : 'bg-stone-400'}"></span>
+            <span>${isCloud ? 'Connected' : 'Offline / Local Mode'}</span>
           </span>
         </div>
 
@@ -2063,7 +2605,8 @@ function renderSettingsTab(container) {
             </button>
             ${isCloud ? `
               <button type="button" onclick="triggerManualCloudSync()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                <span>🔄 Sync Data from Cloud Now</span>
+                ${window.sscIcon('refresh', 'w-3.5 h-3.5')}
+                <span>Sync Data from Cloud Now</span>
               </button>
               <button type="button" onclick="disconnectSupabaseCloud()" class="px-4 py-2.5 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold transition">
                 Disconnect
@@ -2079,7 +2622,8 @@ function renderSettingsTab(container) {
         <p class="text-xs text-brand-muted mb-4">Export full snapshot of students, fee records, books, classes, and applications.</p>
         <div class="flex flex-wrap items-center gap-3">
           <button onclick="downloadDatabaseBackup()" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-brand-dark text-xs font-bold transition flex items-center gap-2">
-            <span>📥 Download Backup (JSON)</span>
+            ${window.sscIcon('download', 'w-4 h-4 text-[#5C3D2E]')}
+            <span>Download Backup (JSON)</span>
           </button>
         </div>
       </div>

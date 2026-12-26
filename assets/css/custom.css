@@ -325,20 +325,36 @@ body {
     display: none !important;
   }
 
-  /* Make receipt modal flat and isolated */
-  #admin-receipt-modal {
+  /* Isolate whichever receipt/notice modal is currently open */
+  #admin-receipt-modal.hidden,
+  #admin-delayed-notice-modal.hidden {
+    display: none !important;
+  }
+
+  /* Make receipt & notice modals flat and isolated */
+  #admin-receipt-modal,
+  #admin-delayed-notice-modal {
     position: static !important;
-    display: block !important;
     background: transparent !important;
     padding: 0 !important;
     margin: 0 auto !important;
     width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
     box-shadow: none !important;
     border: none !important;
   }
 
-  #admin-receipt-modal > div {
+  #admin-receipt-modal:not(.hidden),
+  #admin-delayed-notice-modal:not(.hidden) {
+    display: block !important;
+  }
+
+  #admin-receipt-modal > div,
+  #admin-delayed-notice-modal > div {
     max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
     box-shadow: none !important;
     border: none !important;
     padding: 0 !important;
@@ -349,15 +365,20 @@ body {
   #admin-receipt-modal button,
   #admin-receipt-modal a,
   #admin-receipt-modal .border-t,
-  #admin-receipt-modal .border-b {
+  #admin-receipt-modal .border-b,
+  #admin-delayed-notice-modal button,
+  #admin-delayed-notice-modal a,
+  #admin-delayed-notice-modal .border-t,
+  #admin-delayed-notice-modal .border-b {
     display: none !important;
   }
 
-  /* Constrain receipt card strictly to 1 single page */
-  #printable-receipt-card {
+  /* Constrain receipt & notice cards strictly to 1 single page */
+  #printable-receipt-card,
+  #printable-delayed-notice-card {
     display: block !important;
-    max-width: 650px !important;
-    margin: 10px auto !important;
+    max-width: 640px !important;
+    margin: 0 auto !important;
     page-break-inside: avoid !important;
     page-break-after: avoid !important;
     page-break-before: avoid !important;
@@ -1300,7 +1321,7 @@ header a[href*="home"] > div:first-child img {
   transition: all 0.15s ease-in-out !important;
 }
 
-/* Widescreen Desktop Viewports (>= 1200px): Generous horizontal breathing room */
+/* Widescreen Desktop Viewports (>= 1200px): Clean 9-column fit with Attendance & Rule */
 @media (min-width: 1200px) {
   .fee-ledger-scroll-wrapper {
     overflow-x: auto !important;
@@ -1312,19 +1333,20 @@ header a[href*="home"] > div:first-child img {
     table-layout: auto !important;
   }
   .fee-ledger-table th {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    font-size: 11px !important;
   }
   .fee-ledger-table td {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
   }
   .fee-ledger-actions {
-    gap: 8px !important;
+    gap: 5px !important;
   }
   .fee-ledger-actions .btn-ledger-action {
-    padding: 6px 12px !important;
-    font-size: 13px !important;
+    padding: 5px 9px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -1375,4 +1397,225 @@ header a[href*="home"] > div:first-child img {
     padding: 10px 10px !important;
   }
 }
+
+/* Delayed Fee Records Table & Official Notice Preview */
+.delayed-records-table {
+  width: 100% !important;
+  border-collapse: collapse;
+}
+.delayed-records-table th {
+  padding: 12px 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+.delayed-records-table td {
+  padding: 14px 14px !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 900px) {
+  .delayed-records-table {
+    min-width: 720px !important;
+  }
+}
+
+.notice-preview-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px;
+}
+
+/* ==========================================================================
+   12. Admin Dashboard Header & Navigation Tab Bar Ambience
+   ========================================================================== */
+body.view-admin,
+body.view-admin #admin {
+  background-color: #FBF8F3 !important;
+}
+
+body.view-admin > header {
+  background-color: rgba(251, 248, 243, 0.96) !important;
+  border-bottom-color: #EAE2D7 !important;
+}
+
+.admin-header-card {
+  background-color: #FFFFFF;
+  border: 1px solid #EAE2D7;
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 12px -4px rgba(38, 21, 10, 0.06), 0 1px 3px rgba(38, 21, 10, 0.03);
+}
+
+.admin-header-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid #EAE2D7;
+  color: #5C3D2E;
+  box-shadow: 0 1px 2px rgba(38, 21, 10, 0.03);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .admin-header-icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+.admin-header-icon-btn:hover {
+  background-color: #FAF6F0;
+  border-color: #D8CBB8;
+  color: #26150A;
+}
+
+.admin-tabs-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4375rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.625rem;
+  margin-bottom: 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(92, 61, 46, 0.22) transparent;
+}
+
+.admin-tabs-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.admin-tabs-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-tabs-strip::-webkit-scrollbar-thumb {
+  background: rgba(92, 61, 46, 0.22);
+  border-radius: 9999px;
+}
+
+.admin-tabs-strip::-webkit-scrollbar-thumb:hover {
+  background: rgba(92, 61, 46, 0.4);
+}
+
+@media (min-width: 1280px) {
+  .admin-tabs-strip {
+    overflow-x: visible;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+.admin-nav-tab,
+.admin-settings-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.72rem;
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid #EAE2D7;
+  color: #3B2314;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(38, 21, 10, 0.03);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (min-width: 640px) {
+  .admin-nav-tab,
+  .admin-settings-tab {
+    padding: 0.53125rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 1360px) {
+  .admin-nav-tab,
+  .admin-settings-tab {
+    gap: 0.4375rem;
+    padding: 0.5625rem 0.8125rem;
+  }
+}
+
+.admin-nav-tab:hover,
+.admin-settings-tab:hover {
+  background-color: #FAF6F0;
+  border-color: #D8CBB8;
+  color: #26150A;
+}
+
+.admin-nav-tab .admin-tab-icon,
+.admin-settings-tab .admin-tab-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: #5C3D2E;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: color 0.18s ease;
+}
+
+.admin-nav-tab:hover .admin-tab-icon,
+.admin-settings-tab:hover .admin-tab-icon {
+  color: #3B2314;
+}
+
+.admin-nav-tab.is-active,
+.admin-settings-tab.is-active {
+  background-color: #26150A;
+  border-color: #26150A;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -2px rgba(38, 21, 10, 0.24), 0 1px 3px rgba(38, 21, 10, 0.12);
+}
+
+.admin-nav-tab.is-active:hover,
+.admin-settings-tab.is-active:hover {
+  background-color: #2F1B0E;
+  border-color: #2F1B0E;
+  color: #FFFFFF;
+}
+
+.admin-nav-tab.is-active .admin-tab-icon,
+.admin-settings-tab.is-active .admin-tab-icon {
+  color: #FAF6F0;
+}
+
+.admin-nav-tab.is-active:hover .admin-tab-icon,
+.admin-settings-tab.is-active:hover .admin-tab-icon {
+  color: #FAF6F0;
+}
+
+.admin-settings-tab.is-active .admin-tab-chevron {
+  color: #FAF6F0;
+  opacity: 0.9;
+}
+
+.admin-nav-tab.is-active #admin-tab-recycle-badge {
+  background-color: rgba(250, 246, 240, 0.2);
+  color: #FAF6F0;
+}
+
+.admin-pill-badge:not(.hidden) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 

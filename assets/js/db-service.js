@@ -57,19 +57,19 @@ class DatabaseService {
         
         // Detect if key is placeholder
         if (supabaseKey.includes('[PASTE_') || supabaseKey.length < 20) {
-          console.info('⚡ Supabase Client initialized with default project URL:', supabaseUrl);
-          console.info('ℹ️ Note: Supabase Anon Key is currently set to placeholder. Replace "[PASTE_YOUR_ANON_KEY_HERE]" with your actual Supabase Anon Key in assets/js/supabase-config.js or in Admin -> Settings to enable remote cloud queries.');
+          console.info('Supabase Client initialized with default project URL:', supabaseUrl);
+          console.info('Note: Supabase Anon Key is currently set to placeholder. Replace "[PASTE_YOUR_ANON_KEY_HERE]" with your actual Supabase Anon Key in assets/js/supabase-config.js or in Admin -> Settings to enable remote cloud queries.');
           this.isCloudActive = false;
         } else {
           this.isCloudActive = true;
-          console.log('⚡ Connected to Supabase Cloud Database:', supabaseUrl);
+          console.log('Connected to Supabase Cloud Database:', supabaseUrl);
           // Automatically fetch latest data from cloud on startup
           this.fetchInitialDataFromCloud().catch(err => {
             console.warn('Initial cloud sync error:', err);
           });
         }
       } catch (err) {
-        console.warn('⚠️ Supabase initialization failed:', err);
+        console.warn('Supabase initialization failed:', err);
         this.isCloudActive = false;
       }
     } else {
@@ -213,6 +213,13 @@ class DatabaseService {
                 year = parseInt(parts[0], 10) || year;
                 month = parseInt(parts[1], 10) || month;
               }
+              const parsedMeta = window.SSCFeeMeta
+                ? window.SSCFeeMeta.parseNotesMeta(f.notes, f)
+                : { attendancePct: null, isWaived: f.status === 'Excused', cleanNotes: f.notes || '' };
+              const isMetaOnly = window.SSCFeeMeta
+                ? window.SSCFeeMeta.isMetaRecord({ ...f, isWaived: parsedMeta.isWaived })
+                : (/^(META|WAIVE|ATT)-/.test(f.receipt_no || '') || f.status === 'Excused');
+
               return {
                 id: f.id ? `PAY-${f.id}` : `PAY-${Date.now()}`,
                 dbId: f.id,
@@ -222,11 +229,16 @@ class DatabaseService {
                 amount: Number(f.amount) || 0,
                 date: f.payment_date,
                 mode: f.mode || 'Cash',
-                status: f.status || 'Full Paid',
-                notes: f.notes || ''
+                status: parsedMeta.isWaived && Number(f.amount || 0) === 0 ? 'Excused' : (f.status || 'Full Paid'),
+                notes: parsedMeta.cleanNotes,
+                rawNotes: f.notes || '',
+                attendancePct: parsedMeta.attendancePct,
+                isWaived: parsedMeta.isWaived,
+                isMetaOnly
               };
             });
 
+          const firstRealPayment = studentFees.find(p => !p.isMetaOnly && p.amount > 0);
           return {
             id: Number(s.id),
             rollNo: s.roll_no || `SSC-2026-${String(s.id).padStart(3, '0')}`,
@@ -240,9 +252,9 @@ class DatabaseService {
             joiningDate: s.joining_date ? String(s.joining_date).split('T')[0] : '2026-06-01',
             monthlyFee: Number(s.monthly_fee) || 0,
             advanceAmount: Number(s.advance_amount) || 0,
-            advanceDate: s.advance_date ? String(s.advance_date).split('T')[0] : (studentFees.length > 0 && studentFees[0].date ? studentFees[0].date : null),
+            advanceDate: s.advance_date ? String(s.advance_date).split('T')[0] : (firstRealPayment && firstRealPayment.date ? firstRealPayment.date : null),
             status: s.status || 'active',
-            paymentStatus: studentFees.length > 0 ? 'Paid' : 'Pending',
+            paymentStatus: firstRealPayment ? 'Paid' : 'Pending',
             notes: s.notes || '',
             feeHistory: studentFees
           };
@@ -387,7 +399,7 @@ class DatabaseService {
         window.renderStudentsTable();
       }
       window.SSCStore.emit('CLOUD_SYNC_COMPLETE', { tablesUpdated: 8 });
-      console.log('✅ Successfully hydrated all modules from Supabase PostgreSQL cloud tables.');
+      console.log('Successfully hydrated all modules from Supabase PostgreSQL cloud tables.');
       return true;
     } catch (err) {
       console.error('DatabaseService: Cloud sync failed:', err);
@@ -472,15 +484,18 @@ class DatabaseService {
     if (!this.isSupabaseConnected()) return;
     try {
       const monthStr = payment.monthString || `${payment.year}-${String(payment.month).padStart(2, '0')}`;
+      const encodedNotes = window.SSCFeeMeta
+        ? window.SSCFeeMeta.encodeNotesWithMeta(payment.notes || '', { attendancePct: payment.attendancePct, isWaived: payment.isWaived })
+        : (payment.notes || '');
       const payload = {
         student_id: Number(studentId),
         receipt_no: payment.receiptNo,
         month: monthStr,
-        amount: Number(payment.amount),
+        amount: Number(payment.amount || 0),
         payment_date: payment.date || new Date().toISOString().split('T')[0],
         mode: payment.mode || 'UPI',
         status: payment.status || monthStatus || 'Full Paid',
-        notes: payment.notes || ''
+        notes: encodedNotes
       };
       const { error } = await this.supabaseClient.from('fee_records').insert([payload]);
       if (error) this.notifyQueryError('fee_records', error, 'insert');
@@ -489,16 +504,45 @@ class DatabaseService {
     }
   }
 
+  async syncFeeUpsert(payment, studentId, monthStatus = 'Full Paid') {
+    if (!this.isSupabaseConnected()) return;
+    try {
+      const monthStr = payment.monthString || `${payment.year}-${String(payment.month).padStart(2, '0')}`;
+      const encodedNotes = window.SSCFeeMeta
+        ? window.SSCFeeMeta.encodeNotesWithMeta(payment.notes || '', { attendancePct: payment.attendancePct, isWaived: payment.isWaived })
+        : (payment.notes || '');
+      const payload = {
+        student_id: Number(studentId),
+        receipt_no: payment.receiptNo,
+        month: monthStr,
+        amount: Number(payment.amount || 0),
+        payment_date: payment.date || new Date().toISOString().split('T')[0],
+        mode: payment.mode || 'Waived',
+        status: payment.status || monthStatus || 'Excused',
+        notes: encodedNotes
+      };
+      const { error } = await this.supabaseClient
+        .from('fee_records')
+        .upsert([payload], { onConflict: 'receipt_no' });
+      if (error) this.notifyQueryError('fee_records', error, 'upsert');
+    } catch (e) {
+      this.notifyQueryError('fee_records', e, 'upsert');
+    }
+  }
+
   async syncFeeUpdate(payment, studentId) {
     if (!this.isSupabaseConnected()) return;
     try {
       const monthStr = payment.monthString || `${payment.year}-${String(payment.month).padStart(2, '0')}`;
+      const encodedNotes = window.SSCFeeMeta
+        ? window.SSCFeeMeta.encodeNotesWithMeta(payment.notes || '', { attendancePct: payment.attendancePct, isWaived: payment.isWaived })
+        : (payment.notes || '');
       const payload = {
-        amount: Number(payment.amount),
+        amount: Number(payment.amount || 0),
         payment_date: payment.date || new Date().toISOString().split('T')[0],
         mode: payment.mode || 'Cash',
         status: payment.status || 'Full Paid',
-        notes: payment.notes || ''
+        notes: encodedNotes
       };
 
       let res;
@@ -708,7 +752,7 @@ class DatabaseService {
         .select();
 
       if (!error) {
-        console.log('⚡ Supabase: Successfully inserted enrollment into "enrollment_requests":', payload.request_id);
+        console.log('Supabase: Successfully inserted enrollment into "enrollment_requests":', payload.request_id);
 
         // Also insert real notification into public.admin_notifications
         try {

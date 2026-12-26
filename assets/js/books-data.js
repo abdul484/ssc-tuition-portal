@@ -37,7 +37,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-white',
     description: 'Interactive grammar rules, reading comprehension stories, vocabulary lists, and creative writing prompts.',
     inclusions: 'SSC Readers • Grammar & Stories',
-    mockupIcons: ['📚', '✍️'],
+    mockupIcons: ['bookOpen', 'pen'],
     subtitle: 'Grammar & Stories'
   },
   {
@@ -53,7 +53,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-cyan-300',
     description: 'Concepts in Physics, Chemistry and Biology with illustrated laboratory activities and experiment guides.',
     inclusions: 'SSC Explorer • Physics & Bio',
-    mockupIcons: ['🪐', '✨'],
+    mockupIcons: ['atom', 'sparkles'],
     subtitle: 'Physics & Bio'
   },
   {
@@ -71,7 +71,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-brand-dark',
     description: 'Weekly homework & revision booklets across Maths, Science, and English for regular test practice.',
     inclusions: '5 Spiral Booklets • Comprehensive Exercise',
-    mockupIcons: ['💡', '📝'],
+    mockupIcons: ['lightbulb', 'clipboard'],
     subtitle: '5 Booklets Set'
   },
   {
@@ -87,7 +87,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-amber-100',
     description: 'Early foundational concepts in fractions, measurements, animal habitats, and daily scientific thinking.',
     inclusions: 'SSC Foundation • Illustrated',
-    mockupIcons: ['📐', '🌱'],
+    mockupIcons: ['ruler', 'sprout'],
     subtitle: 'Concepts & Worksheets'
   },
   {
@@ -103,7 +103,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-sky-100',
     description: 'Our environment, maps, community helpers, and Indian heritage with colourful charts and quizzes.',
     inclusions: 'Discovery Series • Colour Edition',
-    mockupIcons: ['🌍', '🏛️'],
+    mockupIcons: ['globe', 'landmark'],
     subtitle: 'Environment & Maps'
   },
   {
@@ -119,7 +119,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-pink-100',
     description: 'Alphabet letter sounds, number tracing (1-50), picture recognition, and fine motor coloring exercises.',
     inclusions: 'Kindergarten Series • Colour Edition',
-    mockupIcons: ['🎨', '🔤'],
+    mockupIcons: ['palette', 'ABC'],
     subtitle: 'Phonics & Tracing'
   },
   {
@@ -135,7 +135,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-rose-100',
     description: 'Phonics, sentence formation, reading fluency, handwriting improvement, and fun word games for young learners.',
     inclusions: 'Primary Series • Phonics & Writing',
-    mockupIcons: ['✏️', '📖'],
+    mockupIcons: ['pen', 'bookOpen'],
     subtitle: 'Phonics & Writing'
   },
   {
@@ -151,7 +151,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-purple-200',
     description: 'Previous examination papers, chapter-wise mock tests, model solutions, and time-management tips.',
     inclusions: 'Master Prep • Test Series Papers',
-    mockupIcons: ['🎯', '🏆'],
+    mockupIcons: ['target', 'award'],
     subtitle: 'Solved Model Papers'
   },
   {
@@ -167,7 +167,7 @@ const BOOKS_CATALOG = [
     titleColor: 'text-amber-300',
     description: 'Comprehensive formula compendium, solved board questions (CBSE & State Boards), and revision shortcuts.',
     inclusions: 'Board Series • Top Score Companion',
-    mockupIcons: ['⭐', '🎓'],
+    mockupIcons: ['star', 'gradCap'],
     subtitle: 'Board Exam Companion'
   }
 ];
@@ -218,7 +218,7 @@ const FREE_STUDY_MATERIALS = [
 
 // WhatsApp Link Generator for Single Physical Book Inquiry
 function getWhatsAppInquiryUrl(bookTitle, classGrade, price) {
-  const text = `Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n📖 *${bookTitle}* (${classGrade})\n💰 Price: ₹${price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`;
+  const text = `Hello SSC Students Study Circle!\n\nI would like to inquire about purchasing the following physical book for tuition:\n*Book:* ${bookTitle} (${classGrade})\n*Price:* ₹${price}\n\nPlease let me know if it is available for local pickup at the center.\n\nThank you!`;
   return `https://wa.me/${WHATSAPP_CENTER_PHONE}?text=${encodeURIComponent(text)}`;
 }
 

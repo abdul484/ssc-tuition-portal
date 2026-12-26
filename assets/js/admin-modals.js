@@ -23,6 +23,41 @@ function showGlobalToast(msg, isSuccess = true) {
   }
 }
 
+window.sscIcon = function(name, cls = 'w-4 h-4') {
+  const paths = {
+    gradCap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    ledger: '<path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    school: '<path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/><path d="M18 5v17"/><path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    hourglass: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    rupee: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15v2"/><path d="M11 11v6"/><path d="M15 13v4"/><path d="M19 8v9"/><path d="M7 10l4-4 4 3 4-5"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'
+  };
+  return `<svg class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || ''}</svg>`;
+};
+
 // ==========================================================================
 // 1. UNIFIED ADD / EDIT STUDENT MODAL (No window.prompt anywhere)
 // ==========================================================================
@@ -185,7 +220,7 @@ function confirmDeleteStudentPrompt(id, name) {
   const feeCount = student?.feeHistory?.length || 0;
 
   const warningMsg = feeCount > 0
-    ? `Move student "${name}" to Recycle Bin?\n\nℹ️ Note: This student has ${feeCount} recorded fee transaction(s). Moving to Recycle Bin safely preserves all student details & fee history so you can restore or permanently delete anytime.`
+    ? `Move student "${name}" to Recycle Bin?\n\nNote: This student has ${feeCount} recorded fee transaction(s). Moving to Recycle Bin safely preserves all student details & fee history so you can restore or permanently delete anytime.`
     : `Move student "${name}" to Recycle Bin?\n\nYou can restore this student or delete permanently anytime from the Recycle Bin.`;
 
   if (confirm(warningMsg)) {
@@ -409,7 +444,10 @@ function openEditPaymentModal(studentId, year = 2026, month = null) {
   if (!student) return;
 
   const feeData = window.SSCStore.getStudentMonthFee(student.id, currentYear, currentMonth);
-  const payment = (student.feeHistory || []).find(p => p.year === currentYear && p.month === currentMonth)
+  const isMetaFn = window.SSCFeeMeta && typeof window.SSCFeeMeta.isMetaRecord === 'function'
+    ? (rec) => window.SSCFeeMeta.isMetaRecord(rec)
+    : (rec) => /^(META|WAIVE|ATT)-/.test(rec?.receiptNo || '');
+  const payment = (student.feeHistory || []).find(p => p.year === currentYear && p.month === currentMonth && !isMetaFn(p))
     || (feeData && feeData.payments && feeData.payments[0])
     || null;
 
@@ -456,7 +494,10 @@ function openEditPaymentModal(studentId, year = 2026, month = null) {
   if (modeSelect) modeSelect.value = payment ? (payment.mode || 'Cash') : 'Cash';
 
   const notesInput = document.getElementById('apm-notes');
-  if (notesInput) notesInput.value = payment ? (payment.notes || '') : '';
+  if (notesInput) {
+    const raw = payment ? (payment.notes || '') : '';
+    notesInput.value = window.SSCFeeMeta ? window.SSCFeeMeta.parseNotesMeta(raw).cleanNotes : raw;
+  }
 
   const balanceNote = document.getElementById('apm-balance-note');
   if (balanceNote) {
@@ -501,7 +542,7 @@ function handleResetPaymentToPending() {
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const monthName = monthNames[(activePaymentTarget.month || 1) - 1];
 
-  const confirmMsg = `Reset Fee to Pending (Unpaid)?\n\nStudent: ${student ? student.name : 'Student'}\nMonth: ${monthName} ${activePaymentTarget.year}\n\n⚠️ This will delete this month's payment record from the local ledger and Supabase cloud database, returning this month's status back to Pending.`;
+  const confirmMsg = `Reset Fee to Pending (Unpaid)?\n\nStudent: ${student ? student.name : 'Student'}\nMonth: ${monthName} ${activePaymentTarget.year}\n\nCaution: This will delete this month's payment record from the local ledger and Supabase cloud database, returning this month's status back to Pending.`;
   if (!confirm(confirmMsg)) return;
 
   try {
@@ -731,28 +772,30 @@ function generateReceiptCardHTML(data) {
 window.generateReceiptCardHTML = generateReceiptCardHTML;
 
 /**
- * Render high-resolution receipt PNG Blob (scale: 2) using html2canvas
+ * Shared HTML-to-PNG (scale: 2) image rendering helper using html2canvas.
  */
-async function generateReceiptImageBlob(receiptData) {
+async function renderHtmlToPngBlob(htmlString, cardSelector, widthPx = 540, backgroundColor = '#FAF7F2') {
   if (typeof html2canvas !== 'function') {
     throw new Error('html2canvas library is not loaded');
   }
 
-  // Create temporary offscreen container
   const container = document.createElement('div');
   container.style.position = 'fixed';
   container.style.left = '-9999px';
   container.style.top = '0';
-  container.style.width = '540px';
-  container.style.backgroundColor = '#FAF7F2';
+  container.style.width = `${widthPx}px`;
+  container.style.backgroundColor = backgroundColor;
   container.style.zIndex = '-9999';
-  container.innerHTML = generateReceiptCardHTML(receiptData);
+  container.innerHTML = htmlString;
 
   document.body.appendChild(container);
-  const cardElement = container.querySelector('#printable-receipt-card') || container;
+  const cardElement = (cardSelector ? container.querySelector(cardSelector) : null) || container;
 
   try {
-    // Wait for logo image to load
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready.catch(() => {});
+    }
+
     const imgs = Array.from(cardElement.querySelectorAll('img'));
     await Promise.all(imgs.map(img => {
       if (img.complete) return Promise.resolve();
@@ -763,19 +806,18 @@ async function generateReceiptImageBlob(receiptData) {
       });
     }));
 
-    // Render using html2canvas at scale: 2 for ultra-sharp DPI
     const canvas = await html2canvas(cardElement, {
       scale: 2,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#FAF7F2',
+      backgroundColor,
       logging: false
     });
 
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob(b => {
         if (b) resolve(b);
-        else reject(new Error('Failed to generate receipt image blob'));
+        else reject(new Error('Failed to generate PNG image blob'));
       }, 'image/png', 1.0);
     });
 
@@ -786,10 +828,97 @@ async function generateReceiptImageBlob(receiptData) {
     }
   }
 }
+window.renderHtmlToPngBlob = renderHtmlToPngBlob;
+
+/**
+ * Shared Smart Mobile & Desktop WhatsApp PNG Sharing Workflow:
+ * - Mobile (navigator.canShare): 1-tap native share sheet with PNG file attached
+ * - Desktop: Copies PNG directly to clipboard (fallback download) + opens wa.me/91<phone>
+ */
+async function sharePngBlobOnWhatsApp(options) {
+  const {
+    blob,
+    filename,
+    title = 'SSC Official Document',
+    text = '',
+    phone = '',
+    copiedMessage = 'Image copied! Press Ctrl+V in the WhatsApp chat that just opened.',
+    savedMessage = 'Image saved! Attach it in the WhatsApp chat opening now.'
+  } = options;
+
+  const cleanFile = new File([blob], filename, { type: 'image/png' });
+  // Only trigger native OS share sheet on mobile browsers where WhatsApp is in the share sheet;
+  // on Desktop PC (Windows/macOS/Linux), always copy PNG to clipboard and open WhatsApp chat directly.
+  const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  const canShareFiles = (
+    isMobileDevice &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [cleanFile] })
+  );
+
+  if (canShareFiles && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ files: [cleanFile], title, text });
+      showGlobalToast('Shared image successfully!', true);
+      return { sharedVia: 'native' };
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        return { sharedVia: 'cancelled' };
+      }
+      console.warn('Native share failed, falling back to desktop clipboard flow:', err);
+    }
+  }
+
+  let copiedToClipboard = false;
+  if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      copiedToClipboard = true;
+    } catch (clipErr) {
+      console.warn('Clipboard write failed, downloading image as fallback:', clipErr);
+    }
+  }
+
+  let cleanPhone = String(phone || '').replace(/\D/g, '');
+  if (cleanPhone.length === 12 && cleanPhone.startsWith('91')) cleanPhone = cleanPhone.slice(2);
+  const isValidPhone = /^[6-9]\d{9}$/.test(cleanPhone);
+
+  if (!copiedToClipboard) {
+    downloadReceiptBlob(blob, filename);
+    showGlobalToast(
+      isValidPhone ? savedMessage : 'Image saved! Parent mobile missing — select contact in WhatsApp Web.',
+      true
+    );
+  } else {
+    showGlobalToast(
+      isValidPhone ? copiedMessage : 'Image copied! Parent phone missing — select contact & press Ctrl+V in WhatsApp Web.',
+      true
+    );
+  }
+
+  const waUrl = isValidPhone ? `https://wa.me/91${cleanPhone}` : 'https://web.whatsapp.com';
+  window.open(waUrl, '_blank');
+  return { sharedVia: copiedToClipboard ? 'clipboard' : 'download', waUrl };
+}
+window.sharePngBlobOnWhatsApp = sharePngBlobOnWhatsApp;
+
+/**
+ * Render high-resolution receipt PNG Blob (scale: 2) using html2canvas
+ */
+async function generateReceiptImageBlob(receiptData) {
+  return renderHtmlToPngBlob(
+    generateReceiptCardHTML(receiptData),
+    '#printable-receipt-card',
+    540,
+    '#FAF7F2'
+  );
+}
 window.generateReceiptImageBlob = generateReceiptImageBlob;
 
 /**
- * Triggers instant browser download of a given receipt blob
+ * Triggers instant browser download of a given receipt/notice blob
  */
 function downloadReceiptBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -806,80 +935,37 @@ function downloadReceiptBlob(blob, filename) {
 window.downloadReceiptBlob = downloadReceiptBlob;
 
 /**
- * Smart Mobile & Desktop WhatsApp Receipt Image Sharing Flow:
- * - Mobile / Web Share API Level 2: 1-tap direct share sheet with PNG file attached
- * - Desktop: Copies PNG directly to clipboard (fallback download) + opens WhatsApp chat for 1-tap Ctrl+V
+ * Smart Mobile & Desktop WhatsApp Receipt Image Sharing Flow
  */
 async function shareReceiptImageOnWhatsApp(receiptData) {
   const studentName = receiptData.studentName || 'Student';
   const receiptNo = receiptData.receiptNo || 'REC-' + Date.now();
-  const phone = (receiptData.phone || '').replace(/\D/g, '').slice(-10);
+  let phone = (receiptData.phone || '').replace(/\D/g, '');
+  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
   const filename = `SSC-Receipt-${receiptNo}.png`;
 
   showGlobalToast('Generating high-resolution receipt image...', true);
 
   try {
     const blob = await generateReceiptImageBlob(receiptData);
-    const receiptFile = new File([blob], filename, { type: 'image/png' });
-
-    // Check for native mobile file sharing support
-    const canShareFiles = (
-      typeof navigator.canShare === 'function' &&
-      navigator.canShare({ files: [receiptFile] })
-    );
-
-    if (canShareFiles && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          files: [receiptFile],
-          title: 'SSC Tuition Fee Receipt',
-          text: `Official Fee Receipt for ${studentName} - Students Study Circle`
-        });
-        showGlobalToast('Receipt image shared successfully!', true);
-        return;
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          return; // User cancelled native share sheet
-        }
-        console.warn('Native share failed, falling back to desktop flow:', err);
-      }
-    }
-
-    // Desktop PC Clipboard Flow:
-    let copiedToClipboard = false;
-    if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': blob })
-        ]);
-        copiedToClipboard = true;
-      } catch (clipErr) {
-        console.warn('Clipboard write failed, downloading image as fallback:', clipErr);
-      }
-    }
-
-    if (!copiedToClipboard) {
-      downloadReceiptBlob(blob, filename);
-      showGlobalToast('Receipt image saved! Attach it in the WhatsApp chat opening now.', true);
-    } else {
-      showGlobalToast('Receipt image copied! Press Ctrl+V in the WhatsApp chat that just opened.', true);
-    }
-
-    // Open WhatsApp chat in a new tab
-    const targetPhone = phone.length === 10 ? `91${phone}` : '';
-    const waUrl = targetPhone ? `https://wa.me/${targetPhone}` : 'https://web.whatsapp.com';
-    window.open(waUrl, '_blank');
-
+    await sharePngBlobOnWhatsApp({
+      blob,
+      filename,
+      title: 'SSC Tuition Fee Receipt',
+      text: `Official Fee Receipt for ${studentName} - Students Study Circle`,
+      phone,
+      copiedMessage: 'Receipt image copied! Press Ctrl+V in the WhatsApp chat that just opened.',
+      savedMessage: 'Receipt image saved! Attach it in the WhatsApp chat opening now.'
+    });
   } catch (err) {
     console.error('Failed to generate/share receipt:', err);
     showGlobalToast(`Receipt Error: ${err.message || 'Could not generate image'}`, false);
 
     // Fallback: open WhatsApp with standard text receipt
-    const cleanPhone = phone.length === 10 ? `91${phone}` : '';
-    if (cleanPhone) {
+    if (/^[6-9]\d{9}$/.test(phone)) {
       const waReceiptUrl = window.SSCStore && typeof window.SSCStore.getWhatsAppReceiptUrl === 'function'
         ? window.SSCStore.getWhatsAppReceiptUrl(receiptNo, studentName, receiptData.studentClass || '', receiptData.month || '', receiptData.amount || 0, receiptData.displayDate || receiptData.date || '', receiptData.mode || 'Cash', phone)
-        : `https://wa.me/${cleanPhone}`;
+        : `https://wa.me/91${phone}`;
       window.open(waReceiptUrl, '_blank');
     }
   }
@@ -889,9 +975,9 @@ window.shareReceiptImageOnWhatsApp = shareReceiptImageOnWhatsApp;
 function shareCurrentReceiptImage() {
   if (!window.currentActiveReceiptData) {
     showGlobalToast('No active receipt found to share.', false);
-    return;
+    return Promise.resolve();
   }
-  shareReceiptImageOnWhatsApp(window.currentActiveReceiptData);
+  return shareReceiptImageOnWhatsApp(window.currentActiveReceiptData);
 }
 window.shareCurrentReceiptImage = shareCurrentReceiptImage;
 
@@ -973,11 +1059,13 @@ function printReceiptPreview(receiptNo, studentName, studentClass, month, amount
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btn-share-receipt-wa" onclick="shareCurrentReceiptImage()" 
            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
-          <span>📱 Share Image on WhatsApp</span>
+          ${window.sscIcon('smartphone', 'w-4 h-4')}
+          <span>Share Image on WhatsApp</span>
         </button>
         <button type="button" id="btn-download-receipt-png" onclick="downloadCurrentReceiptImage()" 
            class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-brand-dark font-semibold text-xs flex items-center gap-1.5 transition border border-stone-200 cursor-pointer">
-          <span>⬇️ Save PNG</span>
+          ${window.sscIcon('download', 'w-4 h-4 text-[#5C3D2E]')}
+          <span>Save PNG</span>
         </button>
       </div>
       <a href="${waReceiptUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-brand-muted hover:text-emerald-700 underline font-mono">
@@ -1502,3 +1590,539 @@ function handleSaveStaffForm(e) {
     alert(err.message);
   }
 }
+
+// ==========================================================================
+// 9. OFFICIAL DELAYED FEE NOTICE GENERATOR, PNG & WHATSAPP SHARING
+// ==========================================================================
+
+function escapeNoticeHtml(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Builds the Official Delayed Fee Notice HTML matching the reference cream-and-espresso
+ * parchment poster with SSC logo, megaphone NOTICE banner, student info card,
+ * monthly fee payment details table, total pending pill, reminder copy,
+ * Important Request highlight box, footer illustrations, and bottom brown wave.
+ */
+function generateDelayedNoticeCardHTML(noticeData) {
+  const studentName = escapeNoticeHtml(noticeData.name || noticeData.studentName || 'Student');
+  const studentClass = escapeNoticeHtml(noticeData.class || noticeData.studentClass || 'Class');
+  const parentName = escapeNoticeHtml(noticeData.parentName || 'Parent');
+  const totalPendingNum = Number(noticeData.totalPendingFee || 0);
+  const totalPendingFormatted = totalPendingNum.toLocaleString('en-IN');
+  const nextMonthDueDate = escapeNoticeHtml(noticeData.nextMonthDueDate || '05 Jan 2027');
+
+  const fullTimeline = Array.isArray(noticeData.monthTimeline) ? noticeData.monthTimeline : [];
+  const nonWaivedPendingCount = fullTimeline.filter(
+    r => !r.isWaived && r.status !== 'Excused' && (r.status === 'Pending' || r.status === 'Partial')
+  ).length;
+
+  // Smart Month Range Rule:
+  // - If total non-waived pending months <= 5: display only the most recent 5 months (ending at current month, not before joiningDate)
+  // - If total non-waived pending months > 5: display ALL months from joiningDate up to current month
+  const displayRows = nonWaivedPendingCount <= 5
+    ? fullTimeline.slice(-5)
+    : fullTimeline;
+
+  const cellPadY = displayRows.length > 8 ? '4.5px' : '6px';
+
+  const rowsHtml = displayRows.map((row, idx) => {
+    const rowBg = idx % 2 === 0 ? '#FDFBF6' : '#F3E9D8';
+    const isExcused = Boolean(row.isWaived || row.status === 'Excused');
+    const isPaid = !isExcused && row.status === 'Paid';
+    const isPartial = !isExcused && row.status === 'Partial';
+    const hasAtt = row.attendancePct !== null && row.attendancePct !== undefined && row.attendancePct !== '';
+
+    const statusBadge = isExcused
+      ? `<div style="line-height:0;"><svg width="78" height="22" viewBox="0 0 78 22" style="display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="77" height="21" rx="10.5" fill="#E7E5E4" stroke="#D6D3D1"/><circle cx="13" cy="11" r="6" fill="#78716C"/><path d="M10 11H16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/><text x="23" y="15" fill="#44403C" font-size="10.5" font-weight="700" font-family="Arial, Helvetica, sans-serif">Excused</text></svg></div>${hasAtt ? `<div style="font-size:9px;color:#78716C;font-weight:700;margin-top:2px;line-height:1.1;">${escapeNoticeHtml(row.attendancePct)}% Att.</div>` : ''}`
+      : isPaid
+      ? `<svg width="68" height="22" viewBox="0 0 68 22" style="display:inline-block;vertical-align:middle;" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="67" height="21" rx="10.5" fill="#4D9E51"/><path d="M12 11.2L15.2 14.3L21.5 8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="27" y="15" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">Paid</text></svg>`
+      : isPartial
+      ? `<svg width="80" height="22" viewBox="0 0 80 22" style="display:inline-block;vertical-align:middle;" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="79" height="21" rx="10.5" fill="#FDE68A" stroke="#F59E0B"/><circle cx="13" cy="11" r="6.5" fill="#B45309"/><path d="M13 7.2V11.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><circle cx="13" cy="14.4" r="1.1" fill="#FFFFFF"/><text x="24" y="15" fill="#92400E" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">Partial</text></svg>`
+      : `<svg width="84" height="22" viewBox="0 0 84 22" style="display:inline-block;vertical-align:middle;" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="83" height="21" rx="10.5" fill="#F6D2CD" stroke="#EAB5AE"/><circle cx="13" cy="11" r="6.5" fill="#C93329"/><path d="M13 7.2V11.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><circle cx="13" cy="14.4" r="1.1" fill="#FFFFFF"/><text x="24" y="15" fill="#B42B22" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">Pending</text></svg>`;
+
+    const displayAmount = isExcused
+      ? `&#8377;0`
+      : isPaid
+      ? `&#8377;${Number(row.monthlyFee || 0).toLocaleString('en-IN')}`
+      : isPartial
+      ? `&#8377;${Number(row.balance || 0).toLocaleString('en-IN')}<span style="display:block;font-size:9px;color:#705E53;font-weight:600;">(Paid &#8377;${Number(row.paidAmount || 0).toLocaleString('en-IN')})</span>`
+      : `&#8377;${Number(row.balance || row.monthlyFee || 0).toLocaleString('en-IN')}`;
+
+    const monthText = escapeNoticeHtml(`${row.monthFull} ${row.year}`);
+    const lastDateText = isExcused ? '—' : escapeNoticeHtml(row.lastDate || '—');
+    const payDateText = isExcused ? '—' : escapeNoticeHtml(row.paymentDate || '—');
+
+    return `
+      <tr style="background-color: ${rowBg}; border-top: 1px solid #E2D2BD;">
+        <td style="padding: ${cellPadY} 10px; font-weight: 700; color: #2D1A0E; text-align: left; white-space: nowrap;">${monthText}</td>
+        <td style="padding: ${cellPadY} 8px; font-weight: 500; color: #4A2C1D; text-align: center; white-space: nowrap;">${lastDateText}</td>
+        <td style="padding: ${cellPadY} 8px; font-weight: 500; color: #4A2C1D; text-align: center; white-space: nowrap;">${payDateText}</td>
+        <td style="padding: ${cellPadY} 8px; text-align: center; white-space: nowrap;">${statusBadge}</td>
+        <td style="padding: ${cellPadY} 10px; font-weight: 800; color: ${isExcused ? '#78716C' : '#2D1A0E'}; text-align: right; white-space: nowrap;">${displayAmount}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div id="printable-delayed-notice-card"
+         style="width: 590px; max-width: 100%; margin: 0 auto; background-color: #FAF3E5; color: #2D1A0E; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; border-radius: 14px; border: 2px solid #4E2F1E; box-sizing: border-box; overflow: hidden; box-shadow: 0 8px 24px rgba(45, 26, 14, 0.14);">
+
+      <!-- Inner Ornate Cream Frame -->
+      <div style="margin: 10px 10px 0 10px; border: 1.5px solid #B7997B; border-bottom: none; border-radius: 16px 16px 0 0; padding: 14px 16px 8px 16px; background-color: #FCF7EC; box-sizing: border-box;">
+
+        <!-- Top SSC Logo Header -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px;">
+          <img src="assets/images/ssc_logo.png" width="38" height="38" crossorigin="anonymous" alt="SSC" style="width: 38px; height: 38px; object-fit: contain; display: block;">
+          <div style="width: 2px; height: 32px; background-color: #4E2F1E;"></div>
+          <div style="text-align: left;">
+            <div style="font-size: 23px; font-weight: 900; letter-spacing: 0.04em; color: #3D2214; line-height: 1;">SSC</div>
+            <div style="font-size: 8.5px; font-weight: 700; letter-spacing: 0.09em; color: #4E2F1E; margin-top: 2px; text-transform: uppercase;">STUDENTS STUDY CIRCLE</div>
+          </div>
+        </div>
+
+        <!-- Megaphone + NOTICE Banner Plaque -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 12px 0;">
+          <!-- Custom Inline Megaphone SVG -->
+          <svg width="80" height="64" viewBox="0 0 96 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; display: block;">
+            <!-- Sound Waves -->
+            <path d="M77 20L87 12" stroke="#3D2214" stroke-width="3" stroke-linecap="round"/>
+            <path d="M80 29L92 26" stroke="#3D2214" stroke-width="3" stroke-linecap="round"/>
+            <path d="M78 39L89 41" stroke="#3D2214" stroke-width="3" stroke-linecap="round"/>
+            <!-- Megaphone Handle -->
+            <path d="M29 44L35 64C35.8 66.5 34.3 69 31.8 69.5L26.5 70.5C24.2 71 22 69.5 21.5 67.2L17 47" fill="#6D3F24" stroke="#3D2214" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Rear End Cap -->
+            <ellipse cx="14" cy="41" rx="5.5" ry="9" transform="rotate(-16 14 41)" fill="#4E2F1E" stroke="#3D2214" stroke-width="2.5"/>
+            <!-- Main Horn Cone -->
+            <path d="M16 32L61 12C66 10 73 20 75 31C77 42 74 52 68 53L20 48C16 47 13 38 16 32Z" fill="#FAF0DC" stroke="#3D2214" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Brown Collar Band -->
+            <path d="M17 31.5L32 24.8C34.5 32 35.5 39 34 49.4L20 48C16.5 47 14 38 17 31.5Z" fill="#7D4B2B" stroke="#3D2214" stroke-width="2.3"/>
+            <!-- Golden Outer Cone Flare -->
+            <ellipse cx="66" cy="32.5" rx="9" ry="20.5" transform="rotate(-12 66 32.5)" fill="#E39D3B" stroke="#3D2214" stroke-width="2.8"/>
+            <ellipse cx="66" cy="32.5" rx="4.5" ry="13.5" transform="rotate(-12 66 32.5)" fill="#5A341E"/>
+          </svg>
+
+          <!-- NOTICE Plaque -->
+          <div style="background-color: #4E2F1E; border-radius: 9px; padding: 5px; box-shadow: 0 4px 10px rgba(61, 34, 20, 0.22); flex: 1; max-width: 390px;">
+            <div style="border: 1.5px solid #E5C89E; border-radius: 5px; padding: 2px 14px 8px 14px; text-align: center; position: relative;">
+              <span style="position: absolute; top: 3px; left: 4px; width: 4px; height: 4px; border-radius: 9999px; background-color: #E5B975; display: block;"></span>
+              <span style="position: absolute; top: 3px; right: 4px; width: 4px; height: 4px; border-radius: 9999px; background-color: #E5B975; display: block;"></span>
+              <span style="position: absolute; bottom: 3px; left: 4px; width: 4px; height: 4px; border-radius: 9999px; background-color: #E5B975; display: block;"></span>
+              <span style="position: absolute; bottom: 3px; right: 4px; width: 4px; height: 4px; border-radius: 9999px; background-color: #E5B975; display: block;"></span>
+              <div style="font-family: Arial, Helvetica, sans-serif; font-size: 32px; font-weight: 900; letter-spacing: 0.18em; color: #FFFFFF; line-height: 1.05; padding-left: 0.18em; text-align: center; margin: 0;">NOTICE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student / Parent Details Box -->
+        <div style="background-color: #FDFBF7; border: 1.5px solid #E5D7C3; border-radius: 11px; padding: 9px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 6px rgba(61, 34, 20, 0.06);">
+          <div style="flex: 1.25; font-size: 12px; line-height: 1.4;">
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <!-- Graduation Cap Icon -->
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#4E2F1E" style="flex-shrink: 0;">
+                <path d="M12 3L1 9L12 15L21 10.09V17H23V9L12 3ZM5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/>
+              </svg>
+              <span style="color: #4E2F1E; font-weight: 700;">Student Name:</span>
+              <strong style="color: #1F1108; font-weight: 800;">${studentName}</strong>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <!-- School Building Icon -->
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#4E2F1E" style="flex-shrink: 0;">
+                <path d="M12 3L2 9V11H4V20H20V11H22V9L12 3ZM10 18H6V13H10V18ZM14 18H12V13H14V18ZM18 18H16V13H18V18Z"/>
+              </svg>
+              <span style="color: #4E2F1E; font-weight: 700;">Class:</span>
+              <strong style="color: #1F1108; font-weight: 800;">${studentClass}</strong>
+            </div>
+          </div>
+
+          <div style="width: 1px; height: 34px; background-color: #D7C6B0; flex-shrink: 0;"></div>
+
+          <div style="flex: 1; display: flex; align-items: center; gap: 8px; font-size: 12px;">
+            <!-- Parent Person Icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#4E2F1E" style="flex-shrink: 0;">
+              <path d="M12 12C14.76 12 17 9.76 17 7C17 4.24 14.76 2 12 2C9.24 2 7 4.24 7 7C7 9.76 9.24 12 12 12ZM12 14C7.58 14 4 16.24 4 19V21H20V19C20 16.24 16.42 14 12 14Z"/>
+            </svg>
+            <div>
+              <span style="color: #4E2F1E; font-weight: 700;">Parent Name:</span>
+              <strong style="color: #1F1108; font-weight: 800;"> ${parentName}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider + Capsule Title -->
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <div style="flex: 1; height: 2px; background-color: #5C3520;"></div>
+          <div style="background-color: #5C3520; border-radius: 9999px; padding: 2px 16px; display: inline-block; line-height: 0;">
+            <svg width="234" height="22" viewBox="0 0 234 22" style="display: block;" xmlns="http://www.w3.org/2000/svg">
+              <text x="4" y="15.5" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Arial, Helvetica, sans-serif">MONTHLY FEE PAYMENT DETAILS</text>
+            </svg>
+          </div>
+          <div style="flex: 1; height: 2px; background-color: #5C3520;"></div>
+        </div>
+
+        <!-- Monthly Fee Payment Details Table -->
+        <div style="border: 1.5px solid #D5C1A9; border-radius: 10px; overflow: hidden; background-color: #FDFBF6; margin-bottom: 10px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+            <thead>
+              <tr style="background-color: #6E4125; color: #FFFFFF;">
+                <th style="padding: 7px 10px; text-align: left; font-weight: 700;">Month</th>
+                <th style="padding: 7px 8px; text-align: center; font-weight: 700;">Last Date</th>
+                <th style="padding: 7px 8px; text-align: center; font-weight: 700;">Payment Date</th>
+                <th style="padding: 7px 8px; text-align: center; font-weight: 700;">Status</th>
+                <th style="padding: 7px 10px; text-align: right; font-weight: 700;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TOTAL PENDING FEE Dark Brown Pill Bar -->
+        <div style="display: flex; justify-content: center; margin: 10px 0 11px 0;">
+          <div style="background-color: #542F1B; color: #FFFFFF; padding: 5px 22px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 3px 8px rgba(58, 34, 20, 0.2);">
+            <!-- Money Bag Icon -->
+            <svg width="20" height="22" viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; display: block;">
+              <path d="M9 3H15L14 6.5H10L9 3Z" fill="#DF9C38" stroke="#F8D88A" stroke-width="1"/>
+              <path d="M10 6.5H14C17.8 9 20.5 13 20.5 17.5C20.5 21.5 17.2 24 12 24C6.8 24 3.5 21.5 3.5 17.5C3.5 13 6.2 9 10 6.5Z" fill="#E3A13E" stroke="#FCE29C" stroke-width="1"/>
+              <text x="8.5" y="19" fill="#4E2F1E" font-size="10.5" font-weight="900" font-family="Arial, sans-serif">&#8377;</text>
+            </svg>
+            <svg width="166" height="22" viewBox="0 0 166 22" style="display: block; flex-shrink: 0;" xmlns="http://www.w3.org/2000/svg">
+              <text x="2" y="16" fill="#FFFFFF" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif">TOTAL PENDING FEE:</text>
+            </svg>
+            <svg width="${Math.max(44, String(totalPendingFormatted).length * 10 + 14)}" height="22" viewBox="0 0 ${Math.max(44, String(totalPendingFormatted).length * 10 + 14)} 22" style="display: block; flex-shrink: 0;" xmlns="http://www.w3.org/2000/svg">
+              <text x="0" y="16.5" fill="#F5C358" font-size="16" font-weight="900" font-family="Arial, Helvetica, sans-serif">&#8377;${totalPendingFormatted}</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Reminder Paragraph Copy -->
+        <div style="padding: 0 6px; font-size: 12px; line-height: 1.48; color: #2D1A0E;">
+          <p style="font-size: 13.5px; font-weight: 800; margin: 0 0 5px 0; color: #221209;">Dear ${parentName},</p>
+          <p style="margin: 0 0 4px 0;">This is to inform you that your child <strong style="color: #221209;">${studentName}</strong>&#8217;s tuition fee for the above-mentioned months is still pending.</p>
+          <p style="margin: 0 0 4px 0;">The payment due dates have already passed, but we have not yet received the pending fee.</p>
+          <p style="margin: 0 0 4px 0;">We kindly request you to pay the outstanding amount of <strong style="color: #221209;">&#8377;${totalPendingFormatted}</strong> as soon as possible.</p>
+          <p style="margin: 0 0 8px 0;">If you are facing any difficulty regarding the fee payment, please feel free to approach the management. We are happy to assist you.</p>
+        </div>
+
+        <!-- Amber Important Request Highlight Box -->
+        <div style="background-color: #F7E1B6; border: 1px solid #E5C285; border-radius: 10px; padding: 8px 12px; margin: 6px 4px 10px 4px; display: flex; align-items: center; gap: 11px;">
+          <!-- Calendar + Clock Icon -->
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <rect x="4" y="7" width="22" height="21" rx="3" stroke="#4E2F1E" stroke-width="2.2" fill="#FDF6E8"/>
+            <path d="M4 13H26" stroke="#4E2F1E" stroke-width="2.2"/>
+            <path d="M10 4V8M20 4V8" stroke="#4E2F1E" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="8" y="16" width="3" height="3" fill="#4E2F1E"/>
+            <rect x="13" y="16" width="3" height="3" fill="#4E2F1E"/>
+            <rect x="8" y="21" width="3" height="3" fill="#4E2F1E"/>
+            <circle cx="25" cy="25" r="7.5" fill="#FDF6E8" stroke="#4E2F1E" stroke-width="2.2"/>
+            <path d="M25 21V25L27.5 26.5" stroke="#4E2F1E" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div style="width: 1.5px; height: 32px; background-color: #CFA76A; flex-shrink: 0;"></div>
+          <div style="font-size: 11.5px; line-height: 1.38; color: #2D1A0E;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #8A2C1B; margin-bottom: 1px;">&#9733; Important Request: &#9733;</div>
+            <div>
+              From next month onwards, kindly ensure that the tuition fee is paid on or before the
+              <strong style="color: #8A2C1B;">${nextMonthDueDate}</strong> of every month.
+            </div>
+          </div>
+        </div>
+
+        <!-- Centered Closing Sentence -->
+        <div style="text-align: center; font-size: 12px; font-weight: 600; color: #2D1A0E; margin: 2px 0 8px 0;">
+          Thank you for your understanding and cooperation.
+        </div>
+
+        <!-- Footer Sign-off & Illustrations Row -->
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 2px;">
+          <!-- Left: Stacked Books + Management Regards -->
+          <div style="display: flex; align-items: flex-end; gap: 12px;">
+            <svg width="74" height="52" viewBox="0 0 86 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; display: block;">
+              <!-- Bottom Book -->
+              <path d="M8 43L62 35L78 44L22 54L8 43Z" fill="#FAF0DC" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M8 43L22 54V58L8 47V43Z" fill="#8D5836" stroke="#4E2F1E" stroke-width="1.8"/>
+              <path d="M22 54L78 44V49L22 58V54Z" fill="#D8C2A2" stroke="#4E2F1E" stroke-width="1.8"/>
+              <!-- Middle Book -->
+              <path d="M12 29L60 22L74 30L24 38L12 29Z" fill="#7D4A2A" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12 29L24 38V43L12 34V29Z" fill="#5A331C" stroke="#4E2F1E" stroke-width="1.8"/>
+              <path d="M24 38L74 30V35L24 43V38Z" fill="#FAF0DC" stroke="#4E2F1E" stroke-width="1.8"/>
+              <!-- Top Book -->
+              <path d="M6 15L52 8L68 17L20 25L6 15Z" fill="#9E623D" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M6 15L20 25V30L6 20V15Z" fill="#6D3F24" stroke="#4E2F1E" stroke-width="1.8"/>
+              <path d="M20 25L68 17V22L20 30V25Z" fill="#FAF0DC" stroke="#4E2F1E" stroke-width="1.8"/>
+            </svg>
+            <div style="font-size: 12px; line-height: 1.35; color: #2D1A0E; padding-bottom: 4px;">
+              <div>Regards,</div>
+              <div style="font-weight: 800;">Management</div>
+              <div style="font-weight: 800;">SSC Students Study Circle</div>
+            </div>
+          </div>
+
+          <!-- Right: Pencil Cup Holder with SSC Splatter Emblem -->
+          <svg width="64" height="70" viewBox="0 0 72 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; display: block;">
+            <!-- Pencils / Pens sticking out -->
+            <path d="M23 36L16 10L21 5L26 10L30 36" fill="#E9B76B" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 10L18.5 6L21 5L23.5 6.5L26 10Z" fill="#F4D39E" stroke="#4E2F1E" stroke-width="1.4"/>
+            <path d="M35 36L39 14H46L42 36" fill="#7C4A2B" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M46 36L56 17L62 20L52 36" fill="#5A331C" stroke="#4E2F1E" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Cup Body -->
+            <path d="M15 34H57L53 72C52.5 75 45 77 36 77C27 77 19.5 75 19 72L15 34Z" fill="#FDF6E8" stroke="#4E2F1E" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="36" cy="34" rx="21" ry="4" fill="#E8D7BC" stroke="#4E2F1E" stroke-width="2"/>
+            <!-- Mini Ink Splatter Mark on Cup -->
+            <circle cx="36" cy="56" r="6" fill="#3D2214"/>
+            <circle cx="28" cy="53" r="2.2" fill="#3D2214"/>
+            <circle cx="44" cy="53" r="2" fill="#3D2214"/>
+            <circle cx="33" cy="47" r="2" fill="#3D2214"/>
+            <circle cx="41" cy="63" r="2.2" fill="#3D2214"/>
+            <circle cx="31" cy="64" r="1.7" fill="#3D2214"/>
+          </svg>
+        </div>
+
+      </div>
+
+      <!-- Smooth Decorative Two-Tone Brown Footer Wave -->
+      <svg viewBox="0 0 600 32" width="100%" height="28" preserveAspectRatio="none" style="display: block; width: 100%; height: 28px; margin-top: -4px;">
+        <path d="M0,18 Q180,30 370,12 T600,16 L600,32 L0,32 Z" fill="#C9A87D"/>
+        <path d="M0,24 Q200,32 390,14 T600,20 L600,32 L0,32 Z" fill="#4E2F1E"/>
+      </svg>
+    </div>
+  `;
+}
+window.generateDelayedNoticeCardHTML = generateDelayedNoticeCardHTML;
+
+/**
+ * Generates PNG Blob of Official Delayed Fee Notice at scale: 2
+ */
+async function generateDelayedNoticeImageBlob(noticeData) {
+  return renderHtmlToPngBlob(
+    generateDelayedNoticeCardHTML(noticeData),
+    '#printable-delayed-notice-card',
+    590,
+    '#FAF3E5'
+  );
+}
+window.generateDelayedNoticeImageBlob = generateDelayedNoticeImageBlob;
+
+/**
+ * Opens Official Delayed Fee Notice Modal for a given studentId
+ */
+function openDelayedFeeNoticeModal(studentId) {
+  const modal = document.getElementById('admin-delayed-notice-modal');
+  const content = document.getElementById('admin-delayed-notice-content');
+  if (!modal || !content) return;
+
+  let record = null;
+  if (typeof window.getDelayedFeeRecordsData === 'function') {
+    const delayed = window.getDelayedFeeRecordsData();
+    record = (delayed.records || []).find(r => Number(r.studentId) === Number(studentId)) || null;
+  }
+
+  // Fallback build if called externally
+  if (!record && window.SSCStore) {
+    const student = window.SSCStore.getStudentById(Number(studentId));
+    if (!student) {
+      showGlobalToast('Student record not found.', false);
+      return;
+    }
+    const now = new Date();
+    const curY = now.getFullYear();
+    const curM = now.getMonth() + 1;
+    let nextM = curM + 1;
+    let nextY = curY;
+    if (nextM > 12) { nextM = 1; nextY++; }
+    record = {
+      studentId: student.id,
+      name: student.name,
+      class: student.class,
+      parentName: student.parentName || student.fatherName || 'Parent',
+      phone: student.phone || '',
+      totalPendingFee: 0,
+      nextMonthDueDate: calculateStudentMonthlyDueDate(student, nextY, nextM),
+      monthTimeline: []
+    };
+  }
+
+  if (!record) {
+    showGlobalToast('No delayed fee record found for this student.', false);
+    return;
+  }
+
+  window.currentActiveNoticeData = record;
+  content.innerHTML = `<div class="notice-preview-scroll">${generateDelayedNoticeCardHTML(record)}</div>`;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+window.openDelayedFeeNoticeModal = openDelayedFeeNoticeModal;
+
+function closeDelayedNoticeModal() {
+  const modal = document.getElementById('admin-delayed-notice-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+window.closeDelayedNoticeModal = closeDelayedNoticeModal;
+
+function getSafeNoticeFilename(studentName) {
+  const cleanName = String(studentName || 'Student')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || 'Student';
+  return `SSC-Delayed-Notice-${cleanName}.png`;
+}
+
+/**
+ * Generates high-res PNG and sends Notice via Mobile Web Share OR Desktop Clipboard + wa.me
+ */
+async function shareDelayedNoticeOnWhatsApp(noticeData) {
+  const studentName = noticeData.name || noticeData.studentName || 'Student';
+  const filename = getSafeNoticeFilename(studentName);
+  let phone = (noticeData.phone || '').replace(/\D/g, '');
+  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
+
+  showGlobalToast('Generating high-resolution Notice image...', true);
+
+  try {
+    const blob = await generateDelayedNoticeImageBlob(noticeData);
+    await sharePngBlobOnWhatsApp({
+      blob,
+      filename,
+      title: `SSC Fee Notice - ${studentName}`,
+      text: `Official Tuition Fee Notice for ${studentName} - SSC Students Study Circle`,
+      phone,
+      copiedMessage: 'Notice image copied! Press Ctrl+V in the WhatsApp chat that just opened.',
+      savedMessage: 'Notice image saved! Attach it in the WhatsApp chat opening now.'
+    });
+  } catch (err) {
+    console.error('Failed to generate/share delayed notice:', err);
+    showGlobalToast(`Notice Image Error: ${err.message || 'Could not generate image'}`, false);
+  }
+}
+window.shareDelayedNoticeOnWhatsApp = shareDelayedNoticeOnWhatsApp;
+
+function shareCurrentNoticeImage() {
+  if (!window.currentActiveNoticeData) {
+    showGlobalToast('No active notice found to share.', false);
+    return Promise.resolve();
+  }
+  return shareDelayedNoticeOnWhatsApp(window.currentActiveNoticeData);
+}
+window.shareCurrentNoticeImage = shareCurrentNoticeImage;
+
+async function downloadCurrentNoticeImage() {
+  if (!window.currentActiveNoticeData) {
+    showGlobalToast('No active notice found to download.', false);
+    return;
+  }
+  try {
+    showGlobalToast('Rendering Notice PNG image...', true);
+    const blob = await generateDelayedNoticeImageBlob(window.currentActiveNoticeData);
+    const filename = getSafeNoticeFilename(window.currentActiveNoticeData.name || window.currentActiveNoticeData.studentName);
+    downloadReceiptBlob(blob, filename);
+    showGlobalToast('Notice image downloaded successfully!', true);
+  } catch (err) {
+    showGlobalToast(`Download failed: ${err.message}`, false);
+  }
+}
+window.downloadCurrentNoticeImage = downloadCurrentNoticeImage;
+
+/**
+ * Isolated single-page A4 Portrait printing for Official Delayed Fee Notice
+ */
+function printOfficialNotice() {
+  const noticeCard = document.getElementById('printable-delayed-notice-card');
+  if (!noticeCard) {
+    window.print();
+    return;
+  }
+
+  let iframe = document.getElementById('notice-print-frame');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.id = 'notice-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+  }
+
+  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+  iframeDoc.open();
+  iframeDoc.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Official Tuition Fee Notice - Students Study Circle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: #2D1A0E;
+      height: auto;
+      overflow: hidden;
+    }
+    .print-wrapper {
+      width: 100%;
+      max-width: 630px;
+      margin: 4px auto;
+      page-break-inside: avoid !important;
+      page-break-after: avoid !important;
+      page-break-before: avoid !important;
+      max-height: 95vh;
+      overflow: hidden;
+    }
+    #printable-delayed-notice-card {
+      width: 100% !important;
+      max-width: 630px !important;
+      box-shadow: none !important;
+      page-break-inside: avoid !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-wrapper">
+    ${noticeCard.outerHTML}
+  </div>
+</body>
+</html>`);
+  iframeDoc.close();
+
+  setTimeout(() => {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (e) {
+      console.warn('Notice iframe print error, falling back to window.print():', e);
+      window.print();
+    }
+  }, 250);
+}
+window.printOfficialNotice = printOfficialNotice;
+

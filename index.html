@@ -61,7 +61,7 @@
   </script>
 
   <!-- Custom Stylesheet with Animations & Theme Utilities -->
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261101_1445">
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261226_1436">
   <style>
     /* Force Hide Enroll Now Button when in Admin */
     body.view-admin #header-enroll-btn,
@@ -575,7 +575,14 @@
               <div class="bg-white p-3 rounded-xl border border-gray-200 text-center shadow-xs flex flex-col justify-center">
                 <span class="text-[11px] font-semibold text-brand-dark leading-tight">Good Students</span>
                 <span class="text-xs font-serif font-bold text-[#3B291D]">Brighter Futures</span>
-                <div class="text-sm text-amber-500 mt-1">😊</div>
+                <div class="mt-1 flex justify-center text-[#8C6239]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    <line x1="9" x2="9.01" y1="9" y2="9"/>
+                    <line x1="15" x2="15.01" y1="9" y2="9"/>
+                  </svg>
+                </div>
               </div>
             </div>
 
@@ -607,7 +614,12 @@
           </div>
 
           <div class="mt-4 flex items-center justify-between text-xs text-brand-muted font-medium">
-            <span>✨ Optimized lighting and zero-distraction space</span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#8C6239] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+              </svg>
+              <span>Optimized lighting and zero-distraction space</span>
+            </span>
             <span class="font-semibold text-brand-dark">Admissions Open</span>
           </div>
         </div>
@@ -1281,8 +1293,12 @@
         </div>
 
         <div class="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-1.5">
-          <span class="px-4 py-1.5 rounded-full bg-[#F4ECE1] text-xs font-bold text-brand-dark border border-[#E7DAC9]">
-            🕒 Mon – Sat (5:00 PM – 7:30 PM Regular)
+          <span class="px-4 py-1.5 rounded-full bg-[#F4ECE1] text-xs font-bold text-brand-dark border border-[#E7DAC9] inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Mon – Sat (5:00 PM – 7:30 PM Regular)</span>
           </span>
           <span class="text-[11px] text-[#8C7A6D] font-medium">Extended to 8:00 / 8:30 PM for communication classes</span>
         </div>
@@ -1301,9 +1317,9 @@
             <p class="text-xs text-brand-muted mb-4">Playful and caring foundation in sounds, alphabet recognition, numbers, and motor skills.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Alphabet Phonics & Letter Sounds</div>
-              <div class="flex items-center gap-2">✓ Number Recognition & Tracing (1-20)</div>
-              <div class="flex items-center gap-2">✓ Colors, Shapes, Rhymes & Storytime</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Alphabet Phonics & Letter Sounds</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Number Recognition & Tracing (1-20)</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Colors, Shapes, Rhymes & Storytime</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('LKG')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1321,9 +1337,9 @@
             <p class="text-xs text-brand-muted mb-4">Reading readiness, simple vocabulary, number operations, and curious discovery.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ CVC Words, Sight Words & Early Sentences</div>
-              <div class="flex items-center gap-2">✓ Numbers 1-50, Simple Addition & Counting</div>
-              <div class="flex items-center gap-2">✓ Living Habits, Manners & Environmental GK</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>CVC Words, Sight Words & Early Sentences</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Numbers 1-50, Simple Addition & Counting</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Living Habits, Manners & Environmental GK</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('UKG')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1341,9 +1357,9 @@
             <p class="text-xs text-brand-muted mb-4">Structured primary classroom habits, fluent sentence reading, and basic math.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Addition & Subtraction (1-100), Skip Counting</div>
-              <div class="flex items-center gap-2">✓ Sentence Formation, Handwriting & Grammar</div>
-              <div class="flex items-center gap-2">✓ My Family, Helpers & Nature Studies</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Addition & Subtraction (1-100), Skip Counting</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sentence Formation, Handwriting & Grammar</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>My Family, Helpers & Nature Studies</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('1st Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1361,9 +1377,9 @@
             <p class="text-xs text-brand-muted mb-4">Building strong reading habits, handwriting fluency, and basic number operations.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Number System (1-1000) & Mental Addition</div>
-              <div class="flex items-center gap-2">✓ Phonics, Spelling Rules & Sight Words</div>
-              <div class="flex items-center gap-2">✓ Environmental Studies & General Awareness</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Number System (1-1000) & Mental Addition</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Phonics, Spelling Rules & Sight Words</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Environmental Studies & General Awareness</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('2nd Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1381,9 +1397,9 @@
             <p class="text-xs text-brand-muted mb-4">Mastering multiplication tables, sentence construction, and foundational science.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Multiplication, Division & Simple Fractions</div>
-              <div class="flex items-center gap-2">✓ English Grammar & Guided Composition</div>
-              <div class="flex items-center gap-2">✓ Living & Non-living Things, Plants & Animals</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Multiplication, Division & Simple Fractions</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>English Grammar & Guided Composition</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Living & Non-living Things, Plants & Animals</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('3rd Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1401,9 +1417,9 @@
             <p class="text-xs text-brand-muted mb-4">Geometry concepts, word problems, science experiments, and comprehension drills.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Multi-digit Arithmetic & Roman Numerals</div>
-              <div class="flex items-center gap-2">✓ Matter, States of Water & Human Body Basics</div>
-              <div class="flex items-center gap-2">✓ Map Reading & Indian States Geography</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Multi-digit Arithmetic & Roman Numerals</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Matter, States of Water & Human Body Basics</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Map Reading & Indian States Geography</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('4th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1421,9 +1437,9 @@
             <p class="text-xs text-brand-muted mb-4">Transition to rigorous concept fundamentals, decimals, fractions, and essay writing.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Factors, Multiples, HCF & LCM, Decimals</div>
-              <div class="flex items-center gap-2">✓ Skeletal System, Simple Machines & Force</div>
-              <div class="flex items-center gap-2">✓ Active/Passive Voice, Tenses & Letter Writing</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Factors, Multiples, HCF & LCM, Decimals</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Skeletal System, Simple Machines & Force</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Active/Passive Voice, Tenses & Letter Writing</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('5th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1441,9 +1457,9 @@
             <p class="text-xs text-brand-muted mb-4">Algebra introduction, geometry proofs, physics & chemistry separation.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Integers, Algebraic Expressions & Ratio/Proportion</div>
-              <div class="flex items-center gap-2">✓ Separation of Substances, Light & Shadows</div>
-              <div class="flex items-center gap-2">✓ Early Human History & The Solar System</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Integers, Algebraic Expressions & Ratio/Proportion</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Separation of Substances, Light & Shadows</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Early Human History & The Solar System</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('6th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1461,9 +1477,9 @@
             <p class="text-xs text-brand-muted mb-4">Advanced problem solving, equations, nutrition in plants/animals, and test series.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Linear Equations, Triangle Properties, Exponents</div>
-              <div class="flex items-center gap-2">✓ Acids, Bases, Salts & Electric Current</div>
-              <div class="flex items-center gap-2">✓ Weekly Exam Orientation & Speed Problem Practice</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Linear Equations, Triangle Properties, Exponents</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Acids, Bases, Salts & Electric Current</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Weekly Exam Orientation & Speed Problem Practice</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('7th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1481,9 +1497,9 @@
             <p class="text-xs text-brand-muted mb-4">Bridging middle school with high school rigor in mathematics proofs and science.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Linear Equations, Mensuration & Factorization</div>
-              <div class="flex items-center gap-2">✓ Force, Pressure, Sound & Microorganisms</div>
-              <div class="flex items-center gap-2">✓ Advanced Grammar, Essays & Social Studies</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Linear Equations, Mensuration & Factorization</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Force, Pressure, Sound & Microorganisms</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Advanced Grammar, Essays & Social Studies</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('8th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1501,9 +1517,9 @@
             <p class="text-xs text-brand-muted mb-4">Rigorous conceptual depth in CBSE and State Board syllabi with numerical practice.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Polynomials, Coordinate Geometry & Triangles</div>
-              <div class="flex items-center gap-2">✓ Laws of Motion, Gravitation, Atoms & Tissues</div>
-              <div class="flex items-center gap-2">✓ Weekly Test Series & Analytical Writing</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Polynomials, Coordinate Geometry & Triangles</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Laws of Motion, Gravitation, Atoms & Tissues</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Weekly Test Series & Analytical Writing</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('9th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1521,9 +1537,9 @@
             <p class="text-xs text-brand-muted mb-4">Intensive board examination mastery, previous 10-year paper solutions, and speed drills.</p>
             
             <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
-              <div class="flex items-center gap-2">✓ Trigonometry, Real Numbers, Quadratic Equations</div>
-              <div class="flex items-center gap-2">✓ Electricity, Chemical Reactions, Life Processes</div>
-              <div class="flex items-center gap-2">✓ Board Mock Exams, Blueprint Analysis & Timing</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Trigonometry, Real Numbers, Quadratic Equations</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Electricity, Chemical Reactions, Life Processes</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Board Mock Exams, Blueprint Analysis & Timing</div>
             </div>
           </div>
           <a href="#enrollment" onclick="preselectClass('10th Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
@@ -1844,7 +1860,7 @@
        Lock icon, toggle tabs, password eye toggles, remember me,
        forgot password modal, and secure authorization architecture.
        ========================================================================== -->
-  <section class="page-view py-12 lg:py-16 bg-[#FAF7F2] relative border-t border-brand-border/60" id="admin" style="display:none">
+  <section class="page-view py-10 lg:py-12 bg-[#FBF8F3] relative border-t border-[#EAE2D7]/80" id="admin" style="display:none">
     
     <!-- STATE A: UNAUTHENTICATED LOGIN & REGISTRATION VIEW -->
     <div id="admin-auth-view" class="w-full max-w-7xl mx-auto px-6 lg:px-12 relative z-10 flex flex-col justify-center items-center">
@@ -2008,91 +2024,202 @@
     <div id="admin-dashboard-view" class="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 hidden">
       
       <!-- Top Dashboard Header Bar -->
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#ECE2D2] shadow-xs mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="admin-header-card p-5 sm:p-6 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-[#2B1E16] text-[#FAF7F2] flex items-center justify-center font-serif font-black text-xl shadow-xs">
+          <div class="w-12 h-12 rounded-full bg-[#26150A] text-[#FAF6F0] flex items-center justify-center font-serif font-bold text-[15px] tracking-wider border-2 border-[#E6DAC8] shadow-[inset_0_0_0_2px_rgba(250,246,240,0.18)] shrink-0">
             SSC
           </div>
           <div>
-            <div class="flex items-center gap-2.5">
-              <h3 class="font-bold text-brand-dark text-base sm:text-lg" id="admin-user-name">Center Director</h3>
-              <span id="admin-user-role" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Owner / Director</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-[#26150A] text-base sm:text-lg tracking-tight leading-snug" id="admin-user-name">Center Director</h3>
+              <span id="admin-user-role" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F7EED3] text-[#6B4E1B] border border-[#EAD7A4]">Owner / Director</span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-brand-muted mt-0.5" id="admin-cloud-badge">
+            <div class="flex items-center gap-2 text-xs text-[#6B5A4E] mt-0.5" id="admin-cloud-badge">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span>Local Persistent Store</span>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-3 self-stretch sm:self-auto justify-end">
-          <button onclick="switchAdminTab('recyclebin')" class="relative p-2.5 rounded-xl border border-[#ECE2D2] hover:bg-stone-50 text-brand-dark transition shadow-2xs" title="Recycle Bin Portal">
-            <span class="text-base leading-none">🗑️</span>
-            <span id="admin-recycle-bin-badge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[9px]">0</span>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-3 self-stretch md:self-auto justify-end">
+          <button onclick="switchAdminTab('recyclebin')" class="admin-header-icon-btn relative" title="Recycle Bin Portal" aria-label="Recycle Bin Portal">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              <line x1="10" x2="10" y1="11" y2="17"/>
+              <line x1="14" x2="14" y1="11" y2="17"/>
+            </svg>
+            <span id="admin-recycle-bin-badge" class="admin-pill-badge hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none ring-2 ring-white">0</span>
           </button>
 
-          <button onclick="switchAdminTab('notifications')" class="relative p-2.5 rounded-xl border border-[#ECE2D2] hover:bg-stone-50 text-brand-dark transition shadow-2xs" title="Notifications Center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-            <span id="admin-unread-notifs-badge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-red-600 text-white font-bold text-[9px]">0</span>
+          <button onclick="switchAdminTab('notifications')" class="admin-header-icon-btn relative" title="Notifications Center" aria-label="Notifications Center">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span id="admin-unread-notifs-badge" class="admin-pill-badge hidden absolute -top-1.5 -right-1.5 min-w-[19px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none ring-2 ring-white">0</span>
           </button>
           
-          <a href="#home" class="px-4 py-2.5 rounded-xl border border-[#ECE2D2] hover:bg-stone-50 text-brand-dark text-xs font-semibold transition flex items-center gap-1.5 shadow-2xs">
-            <span>🌐 View Public Site</span>
+          <a href="#home" class="h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-white border border-[#EAE2D7] hover:bg-[#FAF6F0] hover:border-[#D8CBB8] text-[#3B2314] hover:text-[#26150A] text-xs font-semibold transition inline-flex items-center gap-1.5 sm:gap-2 shadow-[0_1px_2px_rgba(38,21,10,0.03)] whitespace-nowrap">
+            <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+            <span>View Public Site</span>
           </a>
 
-          <button onclick="adminLogout()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-2xs">
+          <button onclick="adminLogout()" class="h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-[#FDF2F0] hover:bg-[#FBE4DF] border border-[#F3D6D0] text-[#A94438] hover:text-[#8E352B] text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(38,21,10,0.02)] whitespace-nowrap cursor-pointer">
             <span>Sign Out</span>
           </button>
         </div>
       </div>
 
-      <!-- 6 Primary Tabs + Settings Dropdown Row -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar">
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-brand-dark text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition shrink-0" data-tab="overview">
-          <span>📊 Overview</span>
+      <!-- Primary Tabs + Settings Dropdown Row -->
+      <div id="admin-nav-tab-bar" class="admin-tabs-strip" role="tablist" aria-label="Admin Dashboard Navigation">
+        <button class="admin-nav-tab is-active" data-tab="overview" role="tab" aria-selected="true" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3v18h18"/>
+            <path d="M7 15v2"/>
+            <path d="M11 11v6"/>
+            <path d="M15 13v4"/>
+            <path d="M19 8v9"/>
+            <path d="M7 10l4-4 4 3 4-5"/>
+          </svg>
+          <span>Overview</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0" data-tab="students">
-          <span>🎓 Students</span>
+
+        <button class="admin-nav-tab" data-tab="students" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+            <path d="M22 10v6"/>
+            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+          </svg>
+          <span>Students</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0" data-tab="fees">
-          <span>💳 Fee Ledger</span>
+
+        <button class="admin-nav-tab" data-tab="fees" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7v14"/>
+            <path d="M16 12h2"/>
+            <path d="M16 8h2"/>
+            <path d="M6 8h2"/>
+            <path d="M6 12h2"/>
+            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+          </svg>
+          <span>Fee Ledger</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0" data-tab="books">
-          <span>📚 Books</span>
+
+        <button class="admin-nav-tab" data-tab="delayed" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 22h14"/>
+            <path d="M5 2h14"/>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+          </svg>
+          <span>Delayed Fee Records</span>
+          <span id="admin-tab-delayed-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0" data-tab="classes">
-          <span>🏫 Classes</span>
+
+        <button class="admin-nav-tab" data-tab="books" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7v14"/>
+            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+          </svg>
+          <span>Books</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0 relative" data-tab="enrollments">
-          <span>📝 Enrollments</span>
-          <span id="admin-tab-enrollment-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold text-[10px]">0</span>
+
+        <button class="admin-nav-tab" data-tab="classes" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 22v-4a2 2 0 1 0-4 0v4"/>
+            <path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/>
+            <path d="M18 5v17"/>
+            <path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"/>
+            <path d="M6 5v17"/>
+            <circle cx="12" cy="9" r="2"/>
+          </svg>
+          <span>Classes</span>
         </button>
-        <button class="admin-nav-tab px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition shrink-0 relative" data-tab="recyclebin">
-          <span>🗑️ Recycle Bin</span>
-          <span id="admin-tab-recycle-badge" class="hidden px-2 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[10px]">0</span>
+
+        <button class="admin-nav-tab" data-tab="enrollments" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <path d="M12 11h4"/>
+            <path d="M12 16h4"/>
+            <path d="M8 11h.01"/>
+            <path d="M8 16h.01"/>
+          </svg>
+          <span>Enrollments</span>
+          <span id="admin-tab-enrollment-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C67D2E] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
+        </button>
+
+        <button class="admin-nav-tab" data-tab="recyclebin" role="tab" aria-selected="false" type="button">
+          <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            <line x1="10" x2="10" y1="11" y2="17"/>
+            <line x1="14" x2="14" y1="11" y2="17"/>
+          </svg>
+          <span>Recycle Bin</span>
+          <span id="admin-tab-recycle-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
         </button>
 
         <!-- Settings Dropdown (Staff & Roles, Alerts, Database & Cloud) -->
         <div class="relative shrink-0" id="admin-settings-dropdown-wrapper">
-          <button id="admin-settings-btn" onclick="toggleAdminSettingsDropdown(event)" class="px-4 py-2.5 rounded-xl bg-white/70 hover:bg-white text-brand-dark/80 hover:text-brand-dark font-medium text-xs sm:text-sm flex items-center gap-2 border border-[#E8DEC8] transition">
-            <span>⚙️ Settings</span>
-            <span id="admin-settings-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white font-bold text-[9px]">0</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          <button id="admin-settings-btn" onclick="toggleAdminSettingsDropdown(event)" class="admin-settings-tab" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg class="admin-tab-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Settings</span>
+            <span id="admin-settings-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
+            <svg class="admin-tab-chevron w-3.5 h-3.5 text-[#5C3D2E] opacity-80 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
           </button>
-          <div id="admin-settings-menu" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-[#ECE2D2] py-2 z-40 text-xs">
-            <button onclick="selectAdminSettingsItem('staff')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF7F2] text-brand-dark font-medium flex items-center gap-2.5 transition">
-              <span>👥 Staff & Roles</span>
+          <div id="admin-settings-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[#EAE2D7] py-2 z-40 text-xs">
+            <button onclick="selectAdminSettingsItem('staff')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF6F0] text-[#3B2314] font-medium flex items-center gap-2.5 transition cursor-pointer" type="button">
+              <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <span>Staff &amp; Roles</span>
             </button>
-            <button onclick="selectAdminSettingsItem('notifications')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF7F2] text-brand-dark font-medium flex items-center justify-between transition">
-              <span class="flex items-center gap-2.5"><span>🔔 Alerts</span></span>
-              <span id="admin-menu-alerts-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white font-bold text-[9px]">0</span>
+            <button onclick="selectAdminSettingsItem('notifications')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF6F0] text-[#3B2314] font-medium flex items-center justify-between transition cursor-pointer" type="button">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                </svg>
+                <span>Alerts</span>
+              </span>
+              <span id="admin-menu-alerts-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
             </button>
-            <button onclick="selectAdminSettingsItem('recyclebin')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF7F2] text-brand-dark font-medium flex items-center justify-between transition">
-              <span class="flex items-center gap-2.5"><span>🗑️ Recycle Bin</span></span>
-              <span id="admin-menu-recycle-badge" class="hidden px-1.5 py-0.5 rounded-full bg-stone-700 text-white font-bold text-[9px]">0</span>
+            <button onclick="selectAdminSettingsItem('recyclebin')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF6F0] text-[#3B2314] font-medium flex items-center justify-between transition cursor-pointer" type="button">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18"/>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  <line x1="10" x2="10" y1="11" y2="17"/>
+                  <line x1="14" x2="14" y1="11" y2="17"/>
+                </svg>
+                <span>Recycle Bin</span>
+              </span>
+              <span id="admin-menu-recycle-badge" class="admin-pill-badge hidden min-w-[20px] h-[18px] px-1.5 rounded-full bg-[#5C3D2E] text-[#FAF6F0] font-bold text-[10px] leading-none">0</span>
             </button>
-            <button onclick="selectAdminSettingsItem('settings')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF7F2] text-brand-dark font-medium flex items-center gap-2.5 transition border-t border-[#F0EBE1] mt-1 pt-2">
-              <span>💾 Database & Cloud</span>
+            <button onclick="selectAdminSettingsItem('settings')" class="w-full text-left px-4 py-2.5 hover:bg-[#FAF6F0] text-[#3B2314] font-medium flex items-center gap-2.5 transition border-t border-[#EAE2D7] mt-1 pt-2.5 cursor-pointer" type="button">
+              <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M3 5V19A9 3 0 0 0 21 19V5"/>
+                <path d="M3 12A9 3 0 0 0 21 12"/>
+              </svg>
+              <span>Database &amp; Cloud</span>
             </button>
           </div>
         </div>
@@ -2193,11 +2320,17 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-900 font-bold text-lg">🎓</div>
+          <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#5C3D2E] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+              <path d="M22 10v6"/>
+              <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+            </svg>
+          </div>
           <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-dark" id="admin-student-modal-title">Add New Student Record</h3>
         </div>
-        <button onclick="closeAdminStudentModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeAdminStudentModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2291,14 +2424,23 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold text-lg">💳</div>
+          <div class="w-10 h-10 rounded-xl bg-[#EEF7F2] border border-[#D4E8DC] flex items-center justify-center text-[#1F7A53] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 7v14"/>
+              <path d="M16 12h2"/>
+              <path d="M16 8h2"/>
+              <path d="M6 8h2"/>
+              <path d="M6 12h2"/>
+              <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+            </svg>
+          </div>
           <div>
             <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-dark">Record Tuition Fee Payment</h3>
             <p class="text-xs text-brand-muted">Issues an official verified tuition fee receipt.</p>
           </div>
         </div>
-        <button onclick="closeRecordPaymentModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeRecordPaymentModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2370,7 +2512,8 @@
         <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#F0E8DC]">
           <div>
             <button type="button" id="apm-reset-btn" onclick="handleResetPaymentToPending()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-              <span>🗑️ Reset to Pending (Unpaid)</span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              <span>Reset to Pending (Unpaid)</span>
             </button>
           </div>
           <div class="flex items-center gap-3">
@@ -2378,7 +2521,7 @@
               Cancel
             </button>
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition">
-              Record Payment & Generate Receipt
+              Record Payment &amp; Generate Receipt
             </button>
           </div>
         </div>
@@ -2391,8 +2534,8 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-3 border-b border-[#ECE2D2] mb-4">
         <h4 class="font-serif font-bold text-lg text-brand-dark">Fee Receipt Preview</h4>
-        <button onclick="closeReceiptModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeReceiptModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2403,8 +2546,48 @@
           Close
         </button>
         <button onclick="printOfficialReceipt()" class="px-6 py-2.5 rounded-xl bg-brand-dark hover:bg-black text-white text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer" type="button">
-          <span>🖨️ Print Receipt</span>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>Print Receipt</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: OFFICIAL DELAYED FEE NOTICE PREVIEW -->
+  <div class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs hidden overflow-y-auto" id="admin-delayed-notice-modal">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-2xl w-full shadow-2xl border border-[#ECE2D2] my-auto max-h-[95vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#ECE2D2] mb-3 shrink-0">
+        <div>
+          <h4 class="font-serif font-bold text-lg text-brand-dark">Official Tuition Fee Notice Preview</h4>
+          <p class="text-[11px] text-brand-muted">Auto-generated overdue fee notice from student records</p>
+        </div>
+        <button onclick="closeDelayedNoticeModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="admin-delayed-notice-content" class="mb-4 overflow-y-auto pr-1 flex-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#F0E8DC] shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="shareCurrentNoticeImage()" id="btn-share-notice-wa" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer" type="button">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            <span>Send Notice Image on WhatsApp</span>
+          </button>
+          <button onclick="downloadCurrentNoticeImage()" id="btn-download-notice-png" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-brand-dark text-xs font-semibold border border-stone-200 transition flex items-center gap-1.5 cursor-pointer" type="button">
+            <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Save PNG</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeDelayedNoticeModal()" class="px-4 py-2.5 rounded-xl border border-[#DED4C7] text-xs font-semibold text-brand-dark hover:bg-stone-50 transition cursor-pointer" type="button">
+            Close
+          </button>
+          <button onclick="printOfficialNotice()" class="px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-black text-white text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer" type="button">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            <span>Print / Save 1-Page PDF</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2414,11 +2597,13 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-900 font-bold text-lg">📚</div>
+          <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#5C3D2E] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+          </div>
           <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-dark" id="admin-book-modal-title">Add Book / Study Material</h3>
         </div>
-        <button onclick="closeAdminBookModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeAdminBookModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2503,11 +2688,13 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-900 font-bold text-lg">🏫</div>
+          <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#5C3D2E] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/><path d="M18 5v17"/><path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>
+          </div>
           <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-dark" id="admin-class-modal-title">Add Tuition Program / Grade</h3>
         </div>
-        <button onclick="closeAdminClassModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeAdminClassModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2574,14 +2761,16 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-900 font-bold text-lg">📝</div>
+          <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#5C3D2E] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          </div>
           <div>
             <h3 class="font-serif text-xl font-bold text-brand-dark">Review Enrollment Application</h3>
             <p class="text-xs text-brand-muted">Process online application received via website</p>
           </div>
         </div>
-        <button onclick="closeEnrollmentReviewModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeEnrollmentReviewModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2597,11 +2786,13 @@
         <button onclick="rejectEnrollment()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition" type="button">
           Reject
         </button>
-        <button onclick="deleteEnrollmentToBin()" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 text-xs font-semibold transition" type="button" title="Move to Recycle Bin">
-          🗑️ Move to Trash
+        <button onclick="deleteEnrollmentToBin()" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-900 text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer" type="button" title="Move to Recycle Bin">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          <span>Move to Trash</span>
         </button>
-        <button onclick="approveEnrollmentAndConvert()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition" type="button">
-          ✓ Approve & Convert to Student
+        <button onclick="approveEnrollmentAndConvert()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition inline-flex items-center gap-1.5 cursor-pointer" type="button">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Approve &amp; Convert to Student</span>
         </button>
       </div>
     </div>
@@ -2612,14 +2803,16 @@
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-[#ECE2D2]">
       <div class="flex items-center justify-between pb-4 border-b border-[#ECE2D2] mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-900 font-bold text-lg">👥</div>
+          <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#5C3D2E] shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
           <div>
             <h3 class="font-serif text-xl font-bold text-brand-dark">Add Staff Member</h3>
             <p class="text-xs text-brand-muted">Authorize new educator or staff account</p>
           </div>
         </div>
-        <button onclick="closeRegisterStaffModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-brand-dark hover:bg-stone-100 transition" type="button">
-          ✕
+        <button onclick="closeRegisterStaffModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-[#705E53] hover:text-[#26150A] hover:bg-[#FAF6F0] transition cursor-pointer" type="button" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -2671,14 +2864,14 @@
 
   <!-- Central Reactive Data Store & Application Logic Modules -->
   <script src="assets/js/supabase-config.js"></script>
-  <script src="assets/js/ssc-store.js"></script>
-  <script src="assets/js/db-service.js"></script>
+  <script src="assets/js/ssc-store.js?v=20261226_1452"></script>
+  <script src="assets/js/db-service.js?v=20261226_1452"></script>
   <script src="assets/js/students-data.js"></script>
-  <script src="assets/js/books-data.js"></script>
+  <script src="assets/js/books-data.js?v=20261226_1452"></script>
   <script src="assets/js/admin-auth.js"></script>
-  <script src="assets/js/admin-modals.js"></script>
-  <script src="assets/js/admin-dashboard.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/admin-modals.js?v=20261226_1452"></script>
+  <script src="assets/js/admin-dashboard.js?v=20261226_1452"></script>
+  <script src="assets/js/app.js?v=20261226_1452"></script>
 
 </body>
 </html>

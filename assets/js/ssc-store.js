@@ -18,6 +18,62 @@ const SSC_STORE_KEY = 'ssc_tuition_central_store_v7';
 const SSC_OFFICIAL_WHATSAPP = '8919961354';
 const SSC_OFFICIAL_PHONE_DISPLAY = '+91 8919961354';
 
+// Helper to safely encode/decode Monthly Attendance % and Waived/Excused metadata inside fee_records.notes
+const SSCFeeMeta = {
+  isMetaRecord(record) {
+    if (!record) return false;
+    if (record.isMetaOnly) return true;
+    const recNo = String(record.receiptNo || record.receipt_no || '');
+    if (/^(META|WAIVE|ATT)-/.test(recNo)) return true;
+    const amt = Number(record.amount || 0);
+    return amt === 0 && (record.status === 'Excused' || record.mode === 'Waived' || record.mode === 'Attendance');
+  },
+
+  parseNotesMeta(rawNotes, record = null) {
+    const str = String(rawNotes || '');
+    let attendancePct = (record && record.attendancePct !== undefined && record.attendancePct !== null && record.attendancePct !== '')
+      ? Math.max(0, Math.min(100, Math.round(Number(record.attendancePct))))
+      : null;
+    let isWaived = Boolean(record && (record.isWaived || record.status === 'Excused'));
+
+    const match = str.match(/\[SSC_META:(\{[^}]*\})\]/);
+    if (match) {
+      try {
+        const parsed = JSON.parse(match[1]);
+        if (parsed && parsed.att !== undefined && parsed.att !== null && parsed.att !== '') {
+          const numAtt = Number(parsed.att);
+          if (!isNaN(numAtt)) {
+            attendancePct = Math.max(0, Math.min(100, Math.round(numAtt)));
+          }
+        }
+        if (parsed && typeof parsed.waived === 'boolean') {
+          isWaived = parsed.waived;
+        }
+      } catch (e) {
+        console.warn('SSCFeeMeta parse warning:', e);
+      }
+    }
+
+    const cleanNotes = str.replace(/\s*\[SSC_META:\{[^}]*\}\]\s*/g, ' ').trim();
+    return { attendancePct, isWaived, cleanNotes };
+  },
+
+  encodeNotesWithMeta(plainNotes, meta = {}) {
+    const clean = String(plainNotes || '').replace(/\s*\[SSC_META:\{[^}]*\}\]\s*/g, ' ').trim();
+    const att = (meta.attendancePct !== undefined && meta.attendancePct !== null && meta.attendancePct !== '' && !isNaN(Number(meta.attendancePct)))
+      ? Math.max(0, Math.min(100, Math.round(Number(meta.attendancePct))))
+      : null;
+    const waived = Boolean(meta.isWaived);
+
+    if (att === null && !waived) {
+      return clean;
+    }
+    const tag = `[SSC_META:${JSON.stringify({ att, waived })}]`;
+    return clean ? `${clean} ${tag}` : tag;
+  }
+};
+window.SSCFeeMeta = SSCFeeMeta;
+
 // Helper: Format ISO date (YYYY-MM-DD) to friendly UI display (DD MMM YYYY)
 function formatISODateDisplay(isoString) {
   if (!isoString) return '—';
@@ -124,7 +180,8 @@ function sortStudentList(list, sortOrder = 'class-asc') {
       const getFeeTier = (item) => {
         const isDisc = item.status === 'Discontinued' || item.isDiscontinued;
         const isNotJoined = item.status === 'Not Joined' || item.isNotJoined;
-        if (isDisc || isNotJoined) return 4;
+        const isExcused = item.status === 'Excused' || item.isWaived;
+        if (isDisc || isNotJoined || isExcused) return 4;
 
         const st = (item.status || '').toLowerCase().trim();
         // 1) Pending students first
@@ -1598,6 +1655,8 @@ class CentralSSCStore {
               year = parseInt(parts[0], 10) || year;
               month = parseInt(parts[1], 10) || month;
             }
+            const parsedMeta = SSCFeeMeta.parseNotesMeta(f.notes, f);
+            const isMetaOnly = SSCFeeMeta.isMetaRecord({ ...f, isWaived: parsedMeta.isWaived });
             return {
               id: f.id ? `PAY-${f.id}` : `PAY-${Date.now()}`,
               dbId: f.id,
@@ -1607,11 +1666,16 @@ class CentralSSCStore {
               amount: Number(f.amount) || 0,
               date: f.payment_date,
               mode: f.mode || 'Cash',
-              status: f.status || 'Full Paid',
-              notes: f.notes || ''
+              status: parsedMeta.isWaived && Number(f.amount || 0) === 0 ? 'Excused' : (f.status || 'Full Paid'),
+              notes: parsedMeta.cleanNotes,
+              rawNotes: f.notes || '',
+              attendancePct: parsedMeta.attendancePct,
+              isWaived: parsedMeta.isWaived,
+              isMetaOnly
             };
           });
 
+        const firstRealPayment = studentFees.find(p => !p.isMetaOnly && p.amount > 0);
         return {
           id: Number(s.id),
           rollNo: s.roll_no || `SSC-2026-${String(s.id).padStart(3, '0')}`,
@@ -1625,9 +1689,9 @@ class CentralSSCStore {
           joiningDate: s.joining_date ? String(s.joining_date).split('T')[0] : '2026-06-01',
           monthlyFee: Number(s.monthly_fee) || 0,
           advanceAmount: Number(s.advance_amount) || 0,
-          advanceDate: s.advance_date ? String(s.advance_date).split('T')[0] : (studentFees.length > 0 && studentFees[0].date ? studentFees[0].date : null),
+          advanceDate: s.advance_date ? String(s.advance_date).split('T')[0] : (firstRealPayment && firstRealPayment.date ? firstRealPayment.date : null),
           status: s.status || 'active',
-          paymentStatus: studentFees.length > 0 ? 'Paid' : 'Pending',
+          paymentStatus: firstRealPayment ? 'Paid' : 'Pending',
           notes: s.notes || '',
           feeHistory: studentFees
         };
@@ -1978,8 +2042,28 @@ class CentralSSCStore {
 
     const isDiscontinued = student.status === 'discontinued' || student.status === 'inactive';
 
-    // Sum ONLY payments explicitly recorded in feeHistory for this specific (year, month)
-    const monthPayments = (student.feeHistory || []).filter(p => p.year === year && p.month === month);
+    // Partition month records into real cash payments vs attendance/waive metadata entries
+    const allMonthEntries = (student.feeHistory || []).filter(p => Number(p.year) === year && Number(p.month) === month);
+    const metaEntries = allMonthEntries.filter(p => SSCFeeMeta.isMetaRecord(p));
+    const monthPayments = allMonthEntries.filter(p => !SSCFeeMeta.isMetaRecord(p));
+
+    // Resolve Attendance % and Waived / Excused state
+    let attendancePct = null;
+    allMonthEntries.forEach(entry => {
+      const parsed = SSCFeeMeta.parseNotesMeta(entry.rawNotes || entry.notes, entry);
+      if (parsed.attendancePct !== null) {
+        attendancePct = parsed.attendancePct;
+      }
+    });
+
+    let isWaived = false;
+    if (monthPayments.length > 0) {
+      isWaived = monthPayments.some(entry => SSCFeeMeta.parseNotesMeta(entry.rawNotes || entry.notes, entry).isWaived);
+    } else if (metaEntries.length > 0) {
+      const latestMeta = metaEntries[metaEntries.length - 1];
+      isWaived = SSCFeeMeta.parseNotesMeta(latestMeta.rawNotes || latestMeta.notes, latestMeta).isWaived;
+    }
+
     const paidAmount = monthPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     const regularMonthlyFee = Number(student.monthlyFee || 0);
 
@@ -1989,7 +2073,7 @@ class CentralSSCStore {
     );
 
     // If pre-joining and no payment was made, mark as Not Joined (₹0 fee, ₹0 balance)
-    if (isPreJoining && paidAmount === 0) {
+    if (isPreJoining && paidAmount === 0 && !isWaived) {
       return {
         studentId: student.id,
         studentName: student.name,
@@ -2012,6 +2096,8 @@ class CentralSSCStore {
         status: 'Not Joined',
         paidDate: '—',
         paidDateDisplay: '—',
+        attendancePct,
+        isWaived: false,
         isNotJoined: true,
         isDiscontinued: false,
         payments: [],
@@ -2022,7 +2108,7 @@ class CentralSSCStore {
 
     // If student is discontinued and has no payment recorded for this month,
     // stop generating new monthly pending fee dues for them
-    if (isDiscontinued && paidAmount === 0) {
+    if (isDiscontinued && paidAmount === 0 && !isWaived) {
       return {
         studentId: student.id,
         studentName: student.name,
@@ -2045,11 +2131,51 @@ class CentralSSCStore {
         status: 'Discontinued',
         paidDate: '—',
         paidDateDisplay: '—',
+        attendancePct,
+        isWaived: false,
         isNotJoined: false,
         isDiscontinued: true,
         payments: [],
         transactions: [],
         latestReceiptNo: null
+      };
+    }
+
+    // If month is marked Excused / Absent - No Fee (Waived)
+    if (isWaived) {
+      const latestPayment = monthPayments.length > 0 ? monthPayments[monthPayments.length - 1] : null;
+      const paidDateDisplay = latestPayment && latestPayment.date
+        ? formatISODateDisplay(latestPayment.date)
+        : '—';
+      return {
+        studentId: student.id,
+        studentName: student.name,
+        name: student.name,
+        studentClass: student.class,
+        class: student.class,
+        school: student.school || '',
+        rollNo: student.rollNo || `SSC-${student.id}`,
+        parentName: student.parentName || student.fatherName || '',
+        phone: student.phone || '',
+        year,
+        month,
+        monthlyFee: paidAmount > 0 ? paidAmount : 0,
+        regularMonthlyFee,
+        dueDay,
+        dueDate: dueDateDisplay,
+        dueDateDisplay,
+        paidAmount,
+        balance: 0,
+        status: 'Excused',
+        paidDate: paidDateDisplay,
+        paidDateDisplay,
+        attendancePct,
+        isWaived: true,
+        isNotJoined: false,
+        isDiscontinued: false,
+        payments: monthPayments,
+        transactions: monthPayments,
+        latestReceiptNo: latestPayment ? latestPayment.receiptNo : null
       };
     }
 
@@ -2089,9 +2215,11 @@ class CentralSSCStore {
       dueDateDisplay,
       paidAmount,
       balance,
-      status, // 'Full Paid' | 'Half Paid' | 'Pending' | 'Discontinued'
+      status, // 'Full Paid' | 'Half Paid' | 'Pending' | 'Excused' | 'Discontinued'
       paidDate: paidDateDisplay,
       paidDateDisplay,
+      attendancePct,
+      isWaived: false,
       isDiscontinued: false,
       payments: monthPayments,
       transactions: monthPayments,
@@ -2116,7 +2244,7 @@ class CentralSSCStore {
     // Sort alphabetically by student name
     records = sortStudentList(records, "class-asc");
 
-    // Summary calculations
+    // Summary calculations (Exclude Discontinued, Not Joined, and Excused / Waived months)
     let expectedTotal = 0;
     let collectedTotal = 0;
     let fullPaidCount = 0;
@@ -2124,12 +2252,15 @@ class CentralSSCStore {
     let pendingCount = 0;
     let discontinuedCount = 0;
     let notJoinedCount = 0;
+    let excusedCount = 0;
 
     records.forEach(r => {
       if (r.status === 'Discontinued' || r.isDiscontinued) {
         discontinuedCount++;
       } else if (r.status === 'Not Joined' || r.isNotJoined) {
         notJoinedCount++;
+      } else if (r.status === 'Excused' || r.isWaived) {
+        excusedCount++;
       } else {
         expectedTotal += r.monthlyFee;
         collectedTotal += r.paidAmount;
@@ -2155,7 +2286,7 @@ class CentralSSCStore {
       records: enrichedRecords,
       rows: enrichedRecords,
       summary: {
-        totalEligibleStudents: records.length - discontinuedCount - notJoinedCount,
+        totalEligibleStudents: records.length - discontinuedCount - notJoinedCount - excusedCount,
         totalStudents: records.length,
         expectedTotal,
         expectedFee: expectedTotal,
@@ -2167,7 +2298,8 @@ class CentralSSCStore {
         halfPaidCount,
         pendingCount,
         discontinuedCount,
-        notJoinedCount
+        notJoinedCount,
+        excusedCount
       }
     };
   }
@@ -2181,27 +2313,57 @@ class CentralSSCStore {
       throw new Error('Please enter a valid payment amount greater than 0.');
     }
 
-    const paymentDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : new Date().toISOString().split('T')[0];
-    const receiptNo = `REC-${year}${String(month).padStart(2, '0')}-${String(Math.floor(100 + Math.random() * 900))}`;
-
-    const newPayment = {
-      id: `PAY-${Date.now()}`,
-      receiptNo,
-      year: Number(year),
-      month: Number(month),
-      amount: paymentAmount,
-      date: paymentDate,
-      mode: mode || 'UPI',
-      notes: (notes || '').trim()
-    };
+    const numYear = Number(year);
+    const numMonth = Number(month);
+    const monthStr = `${numYear}-${String(numMonth).padStart(2, '0')}`;
 
     if (!Array.isArray(student.feeHistory)) {
       student.feeHistory = [];
     }
+
+    // Preserve any existing Attendance % from a META- entry and replace that META- row cleanly
+    const existingMetaEntries = student.feeHistory.filter(
+      p => Number(p.year) === numYear && Number(p.month) === numMonth && SSCFeeMeta.isMetaRecord(p)
+    );
+    let inheritedAttendancePct = null;
+    existingMetaEntries.forEach(mEntry => {
+      const parsed = SSCFeeMeta.parseNotesMeta(mEntry.rawNotes || mEntry.notes, mEntry);
+      if (parsed.attendancePct !== null) inheritedAttendancePct = parsed.attendancePct;
+    });
+
+    if (existingMetaEntries.length > 0) {
+      student.feeHistory = student.feeHistory.filter(
+        p => !(Number(p.year) === numYear && Number(p.month) === numMonth && SSCFeeMeta.isMetaRecord(p))
+      );
+      if (window.DatabaseService && typeof window.DatabaseService.syncFeeDelete === 'function') {
+        existingMetaEntries.forEach(mEntry => {
+          window.DatabaseService.syncFeeDelete(mEntry.receiptNo);
+        });
+      }
+    }
+
+    const paymentDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : new Date().toISOString().split('T')[0];
+    const receiptNo = `REC-${numYear}${String(numMonth).padStart(2, '0')}-${String(Math.floor(100 + Math.random() * 900))}`;
+    const cleanNotes = (notes || '').trim();
+
+    const newPayment = {
+      id: `PAY-${Date.now()}`,
+      receiptNo,
+      year: numYear,
+      month: numMonth,
+      amount: paymentAmount,
+      date: paymentDate,
+      mode: mode || 'UPI',
+      notes: cleanNotes,
+      attendancePct: inheritedAttendancePct,
+      isWaived: false,
+      isMetaOnly: false
+    };
+
     student.feeHistory.push(newPayment);
 
     // Compute updated month status
-    const monthStatus = this.getStudentMonthFee(student.id, Number(year), Number(month));
+    const monthStatus = this.getStudentMonthFee(student.id, numYear, numMonth);
 
     // Real-Time Cloud Sync: Supabase PostgreSQL (fee_records)
     if (window.DatabaseService) {
@@ -2229,21 +2391,153 @@ class CentralSSCStore {
     };
   }
 
+  // Update Monthly Attendance % and/or Fee Required vs Excused (Waived) status for a student & month
+  setStudentMonthAttendanceAndWaiver(studentId, year, month, { attendancePct = undefined, isWaived = undefined, silentRender = false } = {}) {
+    const student = this.getStudentById(Number(studentId));
+    if (!student) throw new Error('Student not found.');
+
+    const numYear = Number(year);
+    const numMonth = Number(month);
+    const monthStr = `${numYear}-${String(numMonth).padStart(2, '0')}`;
+    if (!Array.isArray(student.feeHistory)) {
+      student.feeHistory = [];
+    }
+
+    const allMonthEntries = student.feeHistory.filter(p => Number(p.year) === numYear && Number(p.month) === numMonth);
+    const realPayments = allMonthEntries.filter(p => !SSCFeeMeta.isMetaRecord(p));
+    const metaEntries = allMonthEntries.filter(p => SSCFeeMeta.isMetaRecord(p));
+
+    // Resolve current baseline values so updating just Attendance or just Waived preserves the other field
+    const currentFeeData = this.getStudentMonthFee(student.id, numYear, numMonth);
+    let nextAtt = currentFeeData ? currentFeeData.attendancePct : null;
+    if (attendancePct !== undefined) {
+      if (attendancePct === null || attendancePct === '' || isNaN(Number(attendancePct))) {
+        nextAtt = null;
+      } else {
+        nextAtt = Math.max(0, Math.min(100, Math.round(Number(attendancePct))));
+      }
+    }
+
+    let nextWaived = currentFeeData ? Boolean(currentFeeData.isWaived) : false;
+    if (isWaived !== undefined) {
+      nextWaived = Boolean(isWaived);
+    }
+
+    if (realPayments.length > 0) {
+      // Remove any obsolete meta-only entries and store metadata inside latest real payment
+      if (metaEntries.length > 0) {
+        student.feeHistory = student.feeHistory.filter(
+          p => !(Number(p.year) === numYear && Number(p.month) === numMonth && SSCFeeMeta.isMetaRecord(p))
+        );
+        if (window.DatabaseService && typeof window.DatabaseService.syncFeeDelete === 'function') {
+          metaEntries.forEach(m => window.DatabaseService.syncFeeDelete(m.receiptNo));
+        }
+      }
+
+      const targetPayment = realPayments[realPayments.length - 1];
+      targetPayment.attendancePct = nextAtt;
+      targetPayment.isWaived = nextWaived;
+      targetPayment.rawNotes = SSCFeeMeta.encodeNotesWithMeta(targetPayment.notes || '', {
+        attendancePct: nextAtt,
+        isWaived: nextWaived
+      });
+
+      const updatedStatus = this.getStudentMonthFee(student.id, numYear, numMonth);
+      this.saveToStorage();
+      if (window.DatabaseService && typeof window.DatabaseService.syncFeeUpdate === 'function') {
+        window.DatabaseService.syncFeeUpdate(targetPayment, student.id);
+      }
+      if (!silentRender) {
+        this.emit('PAYMENT_UPDATED', { studentId: student.id, payment: targetPayment, monthStatus: updatedStatus });
+      }
+      return { success: true, monthStatus: updatedStatus };
+    }
+
+    // No cash payments for this month: delete meta record if neither attendance nor waiver is set
+    if (!nextWaived && nextAtt === null) {
+      if (metaEntries.length > 0) {
+        student.feeHistory = student.feeHistory.filter(
+          p => !(Number(p.year) === numYear && Number(p.month) === numMonth && SSCFeeMeta.isMetaRecord(p))
+        );
+        this.saveToStorage();
+        if (window.DatabaseService && typeof window.DatabaseService.syncFeeDelete === 'function') {
+          metaEntries.forEach(m => window.DatabaseService.syncFeeDelete(m.receiptNo));
+        }
+      }
+      const updatedStatus = this.getStudentMonthFee(student.id, numYear, numMonth);
+      if (!silentRender) {
+        this.emit('PAYMENT_UPDATED', { studentId: student.id, monthStatus: updatedStatus });
+      }
+      return { success: true, monthStatus: updatedStatus };
+    }
+
+    // Create or update deterministic META-YYYYMM-STUDENTID record in feeHistory & Supabase
+    let metaRecord = metaEntries.length > 0 ? metaEntries[metaEntries.length - 1] : null;
+    const deterministicReceipt = (metaRecord && metaRecord.receiptNo) || `META-${numYear}${String(numMonth).padStart(2, '0')}-${student.id}`;
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    if (!metaRecord) {
+      metaRecord = {
+        id: `META-${numYear}${String(numMonth).padStart(2, '0')}-${student.id}`,
+        receiptNo: deterministicReceipt,
+        year: numYear,
+        month: numMonth,
+        amount: 0,
+        date: todayISO,
+        mode: nextWaived ? 'Waived' : 'Attendance',
+        status: nextWaived ? 'Excused' : 'Pending',
+        notes: '',
+        rawNotes: '',
+        attendancePct: nextAtt,
+        isWaived: nextWaived,
+        isMetaOnly: true
+      };
+      student.feeHistory.push(metaRecord);
+    } else {
+      metaRecord.amount = 0;
+      metaRecord.mode = nextWaived ? 'Waived' : 'Attendance';
+      metaRecord.status = nextWaived ? 'Excused' : 'Pending';
+      metaRecord.attendancePct = nextAtt;
+      metaRecord.isWaived = nextWaived;
+      metaRecord.isMetaOnly = true;
+    }
+
+    metaRecord.rawNotes = SSCFeeMeta.encodeNotesWithMeta('', { attendancePct: nextAtt, isWaived: nextWaived });
+
+    const updatedStatus = this.getStudentMonthFee(student.id, numYear, numMonth);
+    this.saveToStorage();
+
+    if (window.DatabaseService && typeof window.DatabaseService.syncFeeUpsert === 'function') {
+      window.DatabaseService.syncFeeUpsert(metaRecord, student.id, metaRecord.status);
+    }
+
+    if (!silentRender) {
+      this.emit('PAYMENT_UPDATED', { studentId: student.id, payment: metaRecord, monthStatus: updatedStatus });
+    }
+    return { success: true, monthStatus: updatedStatus };
+  }
+
   // Update an existing fee payment record (Amount, Date, Mode, Notes)
   updateFeePayment(studentId, paymentIdOrReceiptNo, updateData) {
     const student = this.getStudentById(Number(studentId));
     if (!student || !Array.isArray(student.feeHistory)) throw new Error('Student not found.');
 
-    let payment = student.feeHistory.find(p => p.id === paymentIdOrReceiptNo || p.receiptNo === paymentIdOrReceiptNo);
+    let payment = student.feeHistory.find(p => (p.id === paymentIdOrReceiptNo || p.receiptNo === paymentIdOrReceiptNo) && !SSCFeeMeta.isMetaRecord(p));
     if (!payment && updateData && updateData.year && updateData.month) {
-      payment = student.feeHistory.find(p => p.year === Number(updateData.year) && p.month === Number(updateData.month));
+      payment = student.feeHistory.find(p => p.year === Number(updateData.year) && p.month === Number(updateData.month) && !SSCFeeMeta.isMetaRecord(p));
     }
     if (!payment) throw new Error('Payment record not found.');
 
     if (updateData.amount !== undefined) payment.amount = Number(updateData.amount);
     if (updateData.date) payment.date = updateData.date;
     if (updateData.mode) payment.mode = updateData.mode;
-    if (updateData.notes !== undefined) payment.notes = updateData.notes;
+    if (updateData.notes !== undefined) {
+      payment.notes = SSCFeeMeta.parseNotesMeta(updateData.notes).cleanNotes;
+      payment.rawNotes = SSCFeeMeta.encodeNotesWithMeta(payment.notes, {
+        attendancePct: payment.attendancePct,
+        isWaived: payment.isWaived
+      });
+    }
 
     const monthStatus = this.getStudentMonthFee(student.id, payment.year, payment.month);
     payment.status = monthStatus.status;
@@ -3081,7 +3375,7 @@ class CentralSSCStore {
       `*Month:* ${monthName}\n` +
       `*Amount Paid:* ₹${amount}\n` +
       `*Paid Date:* ${date}\n` +
-      `*Status:* CLEARED ✅\n` +
+      `*Status:* CLEARED\n` +
       `------------------------\n` +
       `Thank you for your timely payment!`;
 
