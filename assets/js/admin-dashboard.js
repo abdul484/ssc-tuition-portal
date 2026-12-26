@@ -2561,12 +2561,48 @@ function handleEmptyRecycleBin() {
 function renderSettingsTab(container) {
   const config = window.DatabaseService ? window.DatabaseService.getCloudConfig() : { url: '', key: '' };
   const isCloud = window.DatabaseService ? window.DatabaseService.isSupabaseConnected() : false;
+  const isFestiveOn = window.DatabaseService && typeof window.DatabaseService.getFestiveModeEnabled === 'function'
+    ? window.DatabaseService.getFestiveModeEnabled()
+    : (localStorage.getItem('ssc_festive_enabled') !== 'false');
 
   container.innerHTML = `
     <div class="space-y-6">
       <div>
         <h3 class="font-serif text-2xl font-bold text-brand-dark">Database Connection & System Settings</h3>
-        <p class="text-xs text-brand-muted">Configure your Supabase PostgreSQL project credentials and backup data.</p>
+        <p class="text-xs text-brand-muted">Configure your Supabase PostgreSQL project credentials, site ambience, and backup data.</p>
+      </div>
+
+      <!-- Festive Mode (Christmas & New Year 2027) Master Control -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#EAE2D7] shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#EAE2D7] flex items-center justify-center text-[#8C6239] shrink-0">
+              ${window.sscIcon('sparkles', 'w-5 h-5')}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="font-bold text-[#26150A] text-base">Festive Mode (Christmas &amp; New Year 2027)</h4>
+                <span id="admin-festive-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isFestiveOn ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-600 border border-stone-200'}">
+                  ${isFestiveOn ? 'Active (ON)' : 'Disabled (OFF)'}
+                </span>
+              </div>
+              <p class="text-xs text-[#6B5A4E] mt-0.5">
+                Site-wide pine garlands, gold ribbon, Santa hat, fireworks, falling gifts, snowfall &amp; music-box melody.
+              </p>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center p-1 rounded-xl bg-[#FAF6F0] border border-[#EAE2D7] shrink-0 self-start sm:self-center" role="group" aria-label="Festive Mode Toggle">
+            <button type="button" id="btn-festive-mode-on" onclick="setAdminFestiveMode(true)"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${isFestiveOn ? 'bg-[#26150A] text-[#F5D28A] shadow-xs' : 'text-[#5C3D2E] hover:text-[#26150A]'}">
+              ON
+            </button>
+            <button type="button" id="btn-festive-mode-off" onclick="setAdminFestiveMode(false)"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${!isFestiveOn ? 'bg-[#26150A] text-[#FAF6F0] shadow-xs' : 'text-[#5C3D2E] hover:text-[#26150A]'}">
+              OFF
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Supabase Cloud Connection Box -->
@@ -2666,6 +2702,56 @@ async function triggerManualCloudSync() {
     showGlobalToast('Cloud fetch encountered an issue. See console for details.', false);
   }
 }
+
+function updateAdminFestiveCardUI(enabled) {
+  const pill = document.getElementById('admin-festive-status-pill');
+  const btnOn = document.getElementById('btn-festive-mode-on');
+  const btnOff = document.getElementById('btn-festive-mode-off');
+  if (pill) {
+    pill.textContent = enabled ? 'Active (ON)' : 'Disabled (OFF)';
+    pill.className = enabled
+      ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300'
+      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600 border border-stone-200';
+  }
+  if (btnOn) {
+    btnOn.className = enabled
+      ? 'px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-[#26150A] text-[#F5D28A] shadow-xs'
+      : 'px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-[#5C3D2E] hover:text-[#26150A]';
+  }
+  if (btnOff) {
+    btnOff.className = !enabled
+      ? 'px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-[#26150A] text-[#FAF6F0] shadow-xs'
+      : 'px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer text-[#5C3D2E] hover:text-[#26150A]';
+  }
+}
+
+window.addEventListener('sscFestiveModeChanged', (e) => {
+  if (e && e.detail && typeof e.detail.enabled === 'boolean') {
+    updateAdminFestiveCardUI(e.detail.enabled);
+  }
+});
+
+window.setAdminFestiveMode = async function(enabled) {
+  const flag = Boolean(enabled);
+  if (window.DatabaseService && typeof window.DatabaseService.setFestiveModeEnabled === 'function') {
+    await window.DatabaseService.setFestiveModeEnabled(flag);
+  } else {
+    try {
+      localStorage.setItem('ssc_festive_enabled', flag ? 'true' : 'false');
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('sscFestiveModeChanged', { detail: { enabled: flag } }));
+    if (window.SSCFestive && typeof window.SSCFestive.setEnabled === 'function') {
+      window.SSCFestive.setEnabled(flag);
+    }
+  }
+  updateAdminFestiveCardUI(flag);
+  showGlobalToast(
+    flag
+      ? 'Festive Mode (Christmas & New Year 2027) turned ON.'
+      : 'Festive Mode turned OFF across all screens.',
+    true
+  );
+};
 
 function disconnectSupabaseCloud() {
   if (confirm('Disconnect from Supabase cloud and revert to local storage?')) {

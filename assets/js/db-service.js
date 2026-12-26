@@ -392,6 +392,7 @@ class DatabaseService {
 
       // Persist to local cache and notify listeners
       window.SSCStore.saveToStorage();
+      this.fetchFestiveModeFromCloud().catch(() => {});
       if (typeof window.updateMetricsDisplay === 'function') {
         window.updateMetricsDisplay();
       }
@@ -1170,6 +1171,85 @@ class DatabaseService {
       return true;
     } catch (e) {
       alert('Invalid backup JSON format: ' + e.message);
+      return false;
+    }
+  }
+
+  // ==========================================================================
+  // 10. SITE SETTINGS: FESTIVE MODE (localStorage + Graceful Supabase Sync)
+  // ==========================================================================
+  getFestiveModeEnabled() {
+    try {
+      const stored = localStorage.getItem('ssc_festive_enabled');
+      if (stored === 'false') return false;
+      if (stored === 'true') return true;
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+    return true;
+  }
+
+  async setFestiveModeEnabled(enabled) {
+    const flag = Boolean(enabled);
+    try {
+      localStorage.setItem('ssc_festive_enabled', flag ? 'true' : 'false');
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+
+    window.dispatchEvent(new CustomEvent('sscFestiveModeChanged', {
+      detail: { enabled: flag }
+    }));
+
+    if (window.SSCFestive && typeof window.SSCFestive.setEnabled === 'function') {
+      window.SSCFestive.setEnabled(flag);
+    }
+
+    await this.saveFestiveModeToCloud(flag);
+    return flag;
+  }
+
+  async fetchFestiveModeFromCloud() {
+    if (!this.isSupabaseConnected()) return this.getFestiveModeEnabled();
+    try {
+      const { data, error } = await this.supabaseClient
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'ssc_festive_enabled')
+        .maybeSingle();
+
+      if (!error && data && data.value !== undefined && data.value !== null) {
+        const enabled = data.value === true || String(data.value).toLowerCase() === 'true';
+        try {
+          localStorage.setItem('ssc_festive_enabled', enabled ? 'true' : 'false');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('sscFestiveModeChanged', {
+          detail: { enabled }
+        }));
+        if (window.SSCFestive && typeof window.SSCFestive.sync === 'function') {
+          window.SSCFestive.sync();
+        }
+        return enabled;
+      }
+    } catch (e) {
+      // Graceful fallback if site_settings table is not configured
+    }
+    return this.getFestiveModeEnabled();
+  }
+
+  async saveFestiveModeToCloud(enabled) {
+    if (!this.isSupabaseConnected()) return false;
+    try {
+      const { error } = await this.supabaseClient
+        .from('site_settings')
+        .upsert({
+          key: 'ssc_festive_enabled',
+          value: String(Boolean(enabled)),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+      return !error;
+    } catch (e) {
+      // Graceful fallback to localStorage if site_settings table is absent
       return false;
     }
   }
