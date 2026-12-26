@@ -511,47 +511,43 @@ function renderOverviewTab(container) {
       <!-- Quick Metrics Grid -->
       <div class="admin-stats-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 16px !important; width: 100% !important; margin-bottom: 1.5rem !important;">
         <!-- Students -->
-        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('students')"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Active Students</span>
-            <div class="admin-stat-icon-3d bg-pink-50 text-pink-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('gradCap', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('students')">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Active Students</span>
+            <div class="admin-stat-icon-3d bg-pink-50 text-pink-700">${window.sscIcon('gradCap', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.activeStudents}</div>
-          <div class="admin-stat-subtitle text-emerald" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #059669 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">LKG to Class 10 enrolled</div>
+          <div class="admin-stat-value">${overview.activeStudents}</div>
+          <div class="admin-stat-subtitle text-emerald">LKG to Class 10 enrolled</div>
         </div>
 
         <!-- Pending Enrollments -->
-        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('enrollments')"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Pending Enrollments</span>
-            <div class="admin-stat-icon-3d bg-amber-50 text-amber-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('clipboard', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('enrollments')">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Pending Enrollments</span>
+            <div class="admin-stat-icon-3d bg-amber-50 text-amber-700">${window.sscIcon('clipboard', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #92400E !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.pendingEnrollments}</div>
-          <div class="admin-stat-subtitle text-amber" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B45309 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Applications awaiting review</div>
+          <div class="admin-stat-value" style="color: #92400E !important;">${overview.pendingEnrollments}</div>
+          <div class="admin-stat-subtitle text-amber">Applications awaiting review</div>
         </div>
 
         <!-- Revenue Collected -->
-        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('fees')"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Fee Collections</span>
-            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('ledger', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('fees')">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Fee Collections</span>
+            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700">${window.sscIcon('ledger', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #047857 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${overview.totalCollectedFees.toLocaleString()}</div>
-          <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Verified receipts in ledger</div>
+          <div class="admin-stat-value" style="color: #047857 !important;">₹${overview.totalCollectedFees.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-muted">Verified receipts in ledger</div>
         </div>
 
         <!-- Books Catalog -->
-        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('books')"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Books Catalog</span>
-            <div class="admin-stat-icon-3d bg-blue-50 text-blue-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('book', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d cursor-pointer" onclick="switchAdminTab('books')">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Books Catalog</span>
+            <div class="admin-stat-icon-3d bg-blue-50 text-blue-700">${window.sscIcon('book', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${overview.booksCatalogCount}</div>
-          <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">${overview.classesCount} active tuition grades</div>
+          <div class="admin-stat-value">${overview.booksCatalogCount}</div>
+          <div class="admin-stat-subtitle text-muted">${overview.classesCount} active tuition grades</div>
         </div>
       </div>
 
@@ -973,7 +969,7 @@ function renderFeesManagementTab(container) {
         </div>
         <div class="flex items-center gap-3 flex-wrap">
           <!-- Status Filter -->
-          <div class="flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
             <span class="text-xs font-semibold text-brand-muted">Status:</span>
             <select onchange="changeLedgerStatusFilter(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
               <option value="all" ${adminLedgerStatusFilter === 'all' ? 'selected' : ''}>All (${rows.length})</option>
@@ -986,7 +982,7 @@ function renderFeesManagementTab(container) {
           </div>
 
           <!-- Sort Order -->
-          <div class="flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
             <span class="text-xs font-semibold text-brand-muted">Sort:</span>
             <select onchange="changeLedgerSort(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
               <option value="class-asc" ${adminLedgerSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (LKG → 10th)</option>
@@ -998,7 +994,7 @@ function renderFeesManagementTab(container) {
           </div>
 
           <!-- Year Selector -->
-          <div class="flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
             <span class="text-xs font-semibold text-brand-muted">Year:</span>
             <select id="admin-ledger-year-select" onchange="changeLedgerYear(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
               ${availableYears.map(y => `
@@ -1032,46 +1028,42 @@ function renderFeesManagementTab(container) {
       </div>
 
       <!-- Month Summary Cards Grid -->
-      <div class="admin-stats-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 16px !important; width: 100% !important; margin-bottom: 1.5rem !important;">
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Expected Fee (${currentMonthName})</span>
-            <div class="admin-stat-icon-3d bg-stone-100 text-[#5C3D2E]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('calendar', 'w-[18px] h-[18px]')}</div>
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card-3d">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Expected Fee (${currentMonthName})</span>
+            <div class="admin-stat-icon-3d bg-stone-100 text-[#5C3D2E]">${window.sscIcon('calendar', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.expectedFee.toLocaleString()}</div>
-          <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">${continuingCount} Continuing eligible students</div>
+          <div class="admin-stat-value">₹${summary.expectedFee.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-muted">${continuingCount} Continuing eligible students</div>
         </div>
 
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #047857 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Collected Amount</span>
-            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label" style="color: #047857 !important;">Collected Amount</span>
+            <div class="admin-stat-icon-3d bg-emerald-50 text-emerald-700">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #047857 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.collectedFee.toLocaleString()}</div>
-          <div class="admin-stat-subtitle text-emerald" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #059669 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Full: ${summary.fullPaidCount} • Partial: ${summary.halfPaidCount}</div>
+          <div class="admin-stat-value" style="color: #047857 !important;">₹${summary.collectedFee.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-emerald">Full: ${summary.fullPaidCount} • Partial: ${summary.halfPaidCount}</div>
         </div>
 
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B91C1C !important; text-transform: uppercase !important; line-height: 1.2 !important;">Pending Balance</span>
-            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label" style="color: #B91C1C !important;">Pending Balance</span>
+            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #B91C1C !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${summary.pendingFee.toLocaleString()}</div>
-          <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #DC2626 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Pending: ${summary.pendingCount} students</div>
+          <div class="admin-stat-value" style="color: #B91C1C !important;">₹${summary.pendingFee.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-red">Pending: ${summary.pendingCount} students</div>
         </div>
 
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(0,0,0,0.16) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #6B7280 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Collection Progress</span>
-            <div class="admin-stat-icon-3d bg-indigo-50 text-indigo-700" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('chart', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label">Collection Progress</span>
+            <div class="admin-stat-icon-3d bg-indigo-50 text-indigo-700">${window.sscIcon('chart', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #111827 !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${collectionRate}%</div>
-          <div style="margin-left: 0 !important; padding-left: 4px !important;">
-            <div class="admin-stat-subtitle text-muted" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #6B7280 !important; line-height: 1.35 !important; margin-bottom: 6px !important;">${notJoinedCount > 0 ? notJoinedCount + ' Not Joined • ' : ''}${excusedCount > 0 ? excusedCount + ' Excused • ' : ''}${discontinuedCount > 0 ? discontinuedCount + ' Discontinued (No Dues)' : 'Monthly billing cycle'}</div>
+          <div class="admin-stat-value">${collectionRate}%</div>
+          <div style="margin-left: 0; padding-left: 4px;">
+            <div class="admin-stat-subtitle text-muted" style="margin-bottom: 6px !important; padding-left: 0 !important;">${notJoinedCount > 0 ? notJoinedCount + ' Not Joined • ' : ''}${excusedCount > 0 ? excusedCount + ' Excused • ' : ''}${discontinuedCount > 0 ? discontinuedCount + ' Discontinued (No Dues)' : 'Monthly billing cycle'}</div>
             <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
               <div class="bg-emerald-600 h-full rounded-full transition-all" style="width: ${collectionRate}%"></div>
             </div>
@@ -1856,35 +1848,32 @@ function renderDelayedFeeRecordsTab(container) {
       </div>
 
       <!-- 3 Top Summary Cards -->
-      <div class="admin-stats-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 16px !important; width: 100% !important; margin-bottom: 1.5rem !important;">
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(185,28,28,0.28) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B91C1C !important; text-transform: uppercase !important; line-height: 1.2 !important;">Delayed Students Count</span>
-            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card-3d admin-stat-card-delayed-red">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label" style="color: #B91C1C !important;">Delayed Students Count</span>
+            <div class="admin-stat-icon-3d bg-red-50 text-[#C85A32]">${window.sscIcon('alert', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #B91C1C !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${delayedCount}</div>
-          <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #DC2626 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Continuing students with pending fee</div>
+          <div class="admin-stat-value" style="color: #B91C1C !important;">${delayedCount}</div>
+          <div class="admin-stat-subtitle text-red">Continuing students with pending fee</div>
         </div>
 
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(180,83,9,0.28) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #B45309 !important; text-transform: uppercase !important; line-height: 1.2 !important;">Total Pending Months</span>
-            <div class="admin-stat-icon-3d bg-amber-50 text-amber-800" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('hourglass', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d admin-stat-card-delayed-amber">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label" style="color: #B45309 !important;">Total Pending Months</span>
+            <div class="admin-stat-icon-3d bg-amber-50 text-amber-800">${window.sscIcon('hourglass', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #92400E !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">${totalPendingMonths}</div>
-          <div class="admin-stat-subtitle text-amber" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B45309 !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Unpaid student-months to collect</div>
+          <div class="admin-stat-value" style="color: #92400E !important;">${totalPendingMonths}</div>
+          <div class="admin-stat-subtitle text-amber">Unpaid student-months to collect</div>
         </div>
 
-        <div class="admin-stat-card-3d"
-             style="padding: 22px 26px !important; box-sizing: border-box !important; min-height: 125px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 8px !important; background: #ffffff !important; border-radius: 18px !important; border: 1.5px solid rgba(0,0,0,0.08) !important; border-bottom: 5px solid rgba(153,27,27,0.3) !important; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08) !important; overflow: visible !important;">
-          <div class="admin-stat-header" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-left: 0 !important; padding-left: 4px !important;">
-            <span class="admin-stat-label" style="font-size: 0.72rem !important; font-weight: 700 !important; letter-spacing: 0.06em !important; color: #991B1B !important; text-transform: uppercase !important; line-height: 1.2 !important;">Total Pending Fee (₹)</span>
-            <div class="admin-stat-icon-3d bg-rose-50 text-rose-800" style="width: 34px !important; height: 34px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 12px !important; box-shadow: 0 4px 8px rgba(0,0,0,0.08) !important;">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
+        <div class="admin-stat-card-3d admin-stat-card-delayed-rose">
+          <div class="admin-stat-header">
+            <span class="admin-stat-label" style="color: #991B1B !important;">Total Pending Fee (₹)</span>
+            <div class="admin-stat-icon-3d bg-rose-50 text-rose-800">${window.sscIcon('rupee', 'w-[18px] h-[18px]')}</div>
           </div>
-          <div class="admin-stat-value" style="font-size: 1.85rem !important; font-weight: 800 !important; line-height: 1.1 !important; color: #991B1B !important; margin: 2px 0 !important; margin-left: 0 !important; padding-left: 4px !important; letter-spacing: -0.02em !important;">₹${totalPendingAmount.toLocaleString()}</div>
-          <div class="admin-stat-subtitle text-red" style="font-size: 0.75rem !important; font-weight: 500 !important; color: #B91C1C !important; line-height: 1.35 !important; margin-left: 0 !important; padding-left: 4px !important;">Combined overdue balance due</div>
+          <div class="admin-stat-value" style="color: #991B1B !important;">₹${totalPendingAmount.toLocaleString()}</div>
+          <div class="admin-stat-subtitle text-red">Combined overdue balance due</div>
         </div>
       </div>
 

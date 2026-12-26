@@ -61,7 +61,7 @@
   </script>
 
   <!-- Custom Stylesheet with Animations & Theme Utilities -->
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261226_1640">
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261226_1700">
   <style>
     /* Force Hide Enroll Now Button when in Admin */
     body.view-admin #header-enroll-btn,
@@ -90,14 +90,17 @@
       flex-direction: column !important;
       justify-content: space-between !important;
       gap: 8px !important;
-      background: #ffffff !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F4 100%) !important;
       border-radius: 18px !important;
-      border: 1.5px solid rgba(0, 0, 0, 0.08) !important;
-      border-bottom: 5px solid rgba(0, 0, 0, 0.16) !important;
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.08) !important;
+      border: 1px solid #E5DACB !important;
+      box-shadow: 0 4px 0 rgba(38, 21, 10, 0.08),
+                  0 8px 20px rgba(38, 21, 10, 0.06),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
       overflow: visible !important;
       position: relative;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease !important;
       cursor: pointer;
     }
 
@@ -107,14 +110,18 @@
     }
 
     .admin-stat-card-3d:hover {
-      transform: translateY(-3px) !important;
-      box-shadow: 0 14px 26px -6px rgba(0, 0, 0, 0.12) !important;
+      transform: translateY(-2px) !important;
+      border-color: #D8C9B5 !important;
+      box-shadow: 0 6px 0 rgba(38, 21, 10, 0.1),
+                  0 14px 26px rgba(38, 21, 10, 0.09),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
 
     .admin-stat-card-3d:active {
       transform: translateY(2px) !important;
-      border-bottom-width: 2px !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+      box-shadow: 0 2px 0 rgba(38, 21, 10, 0.08),
+                  0 4px 10px rgba(38, 21, 10, 0.05),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     }
 
     .admin-stat-header {
@@ -2061,7 +2068,7 @@
             <span id="admin-unread-notifs-badge" class="admin-pill-badge hidden absolute -top-1.5 -right-1.5 min-w-[19px] h-[18px] px-1.5 rounded-full bg-[#C85A32] text-[#FAF6F0] font-bold text-[10px] leading-none ring-2 ring-white">0</span>
           </button>
           
-          <a href="#home" class="h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-white border border-[#EAE2D7] hover:bg-[#FAF6F0] hover:border-[#D8CBB8] text-[#3B2314] hover:text-[#26150A] text-xs font-semibold transition inline-flex items-center gap-1.5 sm:gap-2 shadow-[0_1px_2px_rgba(38,21,10,0.03)] whitespace-nowrap">
+          <a href="#home" class="admin-header-action-btn h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-white border border-[#E5DACB] hover:bg-[#FAF6F0] hover:border-[#D8CBB8] text-[#3B2314] hover:text-[#26150A] text-xs font-semibold transition inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
             <svg class="w-4 h-4 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="10"/>
               <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
@@ -2070,7 +2077,7 @@
             <span>View Public Site</span>
           </a>
 
-          <button onclick="adminLogout()" class="h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-[#FDF2F0] hover:bg-[#FBE4DF] border border-[#F3D6D0] text-[#A94438] hover:text-[#8E352B] text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(38,21,10,0.02)] whitespace-nowrap cursor-pointer">
+          <button onclick="adminLogout()" class="admin-header-signout-btn h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-[#FDF2F0] hover:bg-[#FBE4DF] border border-[#F3D6D0] text-[#A94438] hover:text-[#8E352B] text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
             <span>Sign Out</span>
           </button>
         </div>
@@ -2484,7 +2491,7 @@
           </div>
           <div>
             <label class="block font-semibold text-brand-dark mb-1">Amount (₹) <span class="text-red-500">*</span></label>
-            <input type="number" id="apm-amount" required min="100" step="50" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark focus:bg-white font-bold text-emerald-800">
+            <input type="number" id="apm-amount" required min="1" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark focus:bg-white font-bold text-emerald-800">
           </div>
         </div>
 
@@ -2870,7 +2877,7 @@
   <script src="assets/js/books-data.js?v=20261226_1452"></script>
   <script src="assets/js/admin-auth.js"></script>
   <script src="assets/js/admin-modals.js?v=20261226_1615"></script>
-  <script src="assets/js/admin-dashboard.js?v=20261226_1650"></script>
+  <script src="assets/js/admin-dashboard.js?v=20261226_1700"></script>
   <script src="assets/js/app.js?v=20261226_1452"></script>
   <script src="assets/js/festive.js?v=20261226_1650"></script>
 

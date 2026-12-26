@@ -838,9 +838,10 @@ body.view-admin #mobileMenu .btn-3d-hero {
 .admin-stats-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
-  gap: 16px !important;
+  gap: 18px !important;
   width: 100% !important;
   margin-bottom: 1.5rem !important;
+  overflow: visible !important;
 }
 
 .admin-stat-card-3d {
@@ -851,15 +852,16 @@ body.view-admin #mobileMenu .btn-3d-hero {
   flex-direction: column !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  background: #ffffff !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F4 100%) !important;
   border-radius: 18px !important;
-  border: 1.5px solid rgba(0, 0, 0, 0.08) !important;
-  border-bottom: 5px solid rgba(0, 0, 0, 0.16) !important;
-  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid #E5DACB !important;
+  box-shadow: 0 4px 0 rgba(38, 21, 10, 0.08),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   overflow: visible !important;
   position: relative;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
               border-color 0.2s ease !important;
   cursor: pointer;
   text-decoration: none !important;
@@ -871,15 +873,39 @@ body.view-admin #mobileMenu .btn-3d-hero {
 }
 
 .admin-stat-card-3d:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 14px 26px -6px rgba(0, 0, 0, 0.12) !important;
-  border-bottom-color: rgba(0, 0, 0, 0.22) !important;
+  transform: translateY(-2px) !important;
+  border-color: #D8C9B5 !important;
+  box-shadow: 0 6px 0 rgba(38, 21, 10, 0.1),
+              0 14px 26px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
 .admin-stat-card-3d:active {
   transform: translateY(2px) !important;
-  border-bottom-width: 2px !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 0 rgba(38, 21, 10, 0.08),
+              0 4px 10px rgba(38, 21, 10, 0.05),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.admin-stat-card-delayed-red {
+  border-color: #ECCACA !important;
+  box-shadow: 0 4px 0 rgba(185, 28, 28, 0.14),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.admin-stat-card-delayed-amber {
+  border-color: #ECD9B8 !important;
+  box-shadow: 0 4px 0 rgba(180, 83, 9, 0.14),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.admin-stat-card-delayed-rose {
+  border-color: #EAC4C8 !important;
+  box-shadow: 0 4px 0 rgba(153, 27, 27, 0.15),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
 .admin-stat-header {
@@ -905,16 +931,18 @@ body.view-admin #mobileMenu .btn-3d-hero {
 }
 
 .admin-stat-icon-3d {
-  width: 34px !important;
-  height: 34px !important;
+  width: 36px !important;
+  height: 36px !important;
   flex-shrink: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   font-size: 1rem !important;
   border-radius: 12px !important;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08),
-              inset 0 1px 1px rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(38, 21, 10, 0.08) !important;
+  box-shadow: 0 2px 0 rgba(38, 21, 10, 0.08),
+              0 4px 10px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
 .admin-stat-value {
@@ -959,8 +987,8 @@ body.view-admin #mobileMenu .btn-3d-hero {
   display: inline-flex;
   align-items: center;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9),
-              inset 0 -1px 1px rgba(0, 0, 0, 0.1),
-              0 2px 5px rgba(0, 0, 0, 0.08) !important;
+              inset 0 -1px 1px rgba(38, 21, 10, 0.1),
+              0 2px 5px rgba(38, 21, 10, 0.08) !important;
   border-radius: 9999px !important;
   font-weight: 800 !important;
 }
@@ -970,23 +998,84 @@ body.view-admin #mobileMenu .btn-3d-hero {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 3px solid rgba(0, 0, 0, 0.25) !important;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-  transition: all 0.12s ease !important;
+  box-shadow: 0 3px 0 #DDD0BE,
+              0 4px 10px rgba(38, 21, 10, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.14s ease !important;
   cursor: pointer;
 }
 
 .btn-3d-tactile-sm:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15),
-              inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 0 #D3C3AE,
+              0 7px 14px rgba(38, 21, 10, 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 .btn-3d-tactile-sm:active {
   transform: translateY(2px) !important;
-  border-bottom-width: 1px !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 1px 0 #DDD0BE,
+              0 2px 4px rgba(38, 21, 10, 0.08) !important;
+}
+
+.btn-3d-tactile-sm.bg-emerald-700 {
+  border-color: #065F46 !important;
+  box-shadow: 0 3px 0 #064E3B,
+              0 4px 10px rgba(5, 150, 105, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.btn-3d-tactile-sm.bg-emerald-700:hover {
+  box-shadow: 0 4px 0 #064E3B,
+              0 7px 15px rgba(5, 150, 105, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.btn-3d-tactile-sm.bg-emerald-700:active {
+  box-shadow: 0 1px 0 #064E3B,
+              0 2px 5px rgba(5, 150, 105, 0.2) !important;
+}
+
+.btn-3d-tactile-sm.bg-amber-100,
+.btn-3d-tactile-sm.bg-amber-50 {
+  box-shadow: 0 3px 0 #DFC592,
+              0 4px 10px rgba(180, 83, 9, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.btn-3d-tactile-sm.bg-amber-100:hover,
+.btn-3d-tactile-sm.bg-amber-50:hover {
+  box-shadow: 0 4px 0 #D4B57B,
+              0 7px 14px rgba(180, 83, 9, 0.14),
+              inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+.btn-3d-tactile-sm.bg-green-50,
+.btn-3d-tactile-sm.bg-emerald-50 {
+  box-shadow: 0 3px 0 #B6DFC3,
+              0 4px 10px rgba(5, 150, 105, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.btn-3d-tactile-sm.bg-green-50:hover,
+.btn-3d-tactile-sm.bg-emerald-50:hover {
+  box-shadow: 0 4px 0 #A2D4B2,
+              0 7px 14px rgba(5, 150, 105, 0.14),
+              inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+.btn-3d-tactile-sm.bg-red-100 {
+  box-shadow: 0 3px 0 #E5B9B3,
+              0 4px 10px rgba(185, 28, 28, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.btn-3d-tactile-sm.bg-red-100:hover {
+  box-shadow: 0 4px 0 #DBA69E,
+              0 7px 14px rgba(185, 28, 28, 0.14),
+              inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
 
 /* WhatsApp Action Button with Stable Rendering (Zero layout jitter) */
@@ -1431,7 +1520,7 @@ header a[href*="home"] > div:first-child img {
 }
 
 /* ==========================================================================
-   12. Admin Dashboard Header & Navigation Tab Bar Ambience
+   12. Admin Dashboard Header, 3D Elevated Cards, Tactile Tabs & Recessed Inputs
    ========================================================================== */
 body.view-admin,
 body.view-admin #admin {
@@ -1443,26 +1532,51 @@ body.view-admin > header {
   border-bottom-color: #EAE2D7 !important;
 }
 
+/* Center Director Header Card & General Elevated Admin Cards */
 .admin-header-card {
-  background-color: #FFFFFF;
-  border: 1px solid #EAE2D7;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F4 100%);
+  border: 1px solid #E5DACB;
   border-radius: 1.5rem;
-  box-shadow: 0 2px 12px -4px rgba(38, 21, 10, 0.06), 0 1px 3px rgba(38, 21, 10, 0.03);
+  box-shadow: 0 4px 0 rgba(38, 21, 10, 0.08),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
 }
 
-.admin-header-icon-btn {
+.admin-header-card:hover {
+  transform: translateY(-2px);
+  border-color: #D8C9B5;
+  box-shadow: 0 6px 0 rgba(38, 21, 10, 0.1),
+              0 14px 26px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* 3D Raised Header Icon & Action Buttons */
+.admin-header-icon-btn,
+.admin-header-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F4 100%);
+  border: 1px solid #E5DACB;
+  color: #5C3D2E;
+  box-shadow: 0 3px 0 #DFD3C3,
+              0 4px 10px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.16s ease,
+              border-color 0.16s ease,
+              color 0.16s ease;
+  cursor: pointer;
+}
+
+.admin-header-icon-btn {
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.75rem;
-  background-color: #FFFFFF;
-  border: 1px solid #EAE2D7;
-  color: #5C3D2E;
-  box-shadow: 0 1px 2px rgba(38, 21, 10, 0.03);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-  cursor: pointer;
 }
 
 @media (min-width: 640px) {
@@ -1472,23 +1586,60 @@ body.view-admin > header {
   }
 }
 
-.admin-header-icon-btn:hover {
-  background-color: #FAF6F0;
+.admin-header-icon-btn:hover,
+.admin-header-action-btn:hover {
+  transform: translateY(-1.5px);
+  background: linear-gradient(180deg, #FAF6F0 0%, #F4EDE2 100%);
   border-color: #D8CBB8;
   color: #26150A;
+  box-shadow: 0 4px 0 #D5C7B5,
+              0 7px 14px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
+.admin-header-icon-btn:active,
+.admin-header-action-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #DFD3C3,
+              0 2px 4px rgba(38, 21, 10, 0.05);
+}
+
+.admin-header-signout-btn {
+  border: 1px solid #F0CFC9 !important;
+  box-shadow: 0 3px 0 #ECC2BA,
+              0 4px 10px rgba(169, 68, 56, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.16s ease !important;
+}
+
+.admin-header-signout-btn:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 0 #E5B2A8,
+              0 7px 14px rgba(169, 68, 56, 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.admin-header-signout-btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #ECC2BA,
+              0 2px 4px rgba(169, 68, 56, 0.08) !important;
+}
+
+/* 3D Tactile Navigation Tabs Strip */
 .admin-tabs-strip {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.4375rem;
+  gap: 0.5rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
-  padding-bottom: 0.625rem;
-  margin-bottom: 1.25rem;
+  padding-top: 4px;
+  padding-bottom: 12px;
+  margin-bottom: 1.125rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(92, 61, 46, 0.22) transparent;
 }
@@ -1514,7 +1665,7 @@ body.view-admin > header {
   .admin-tabs-strip {
     overflow-x: visible;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.5625rem;
   }
 }
 
@@ -1524,25 +1675,31 @@ body.view-admin > header {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.5rem 0.72rem;
+  padding: 0.5rem 0.78rem;
   border-radius: 0.75rem;
-  background-color: #FFFFFF;
-  border: 1px solid #EAE2D7;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F4 100%);
+  border: 1px solid #E5DACB;
   color: #3B2314;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(38, 21, 10, 0.03);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 3px 0 #DFD3C3,
+              0 4px 10px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.16s ease,
+              border-color 0.16s ease,
+              color 0.16s ease,
+              box-shadow 0.14s ease;
 }
 
 @media (min-width: 640px) {
   .admin-nav-tab,
   .admin-settings-tab {
-    padding: 0.53125rem 0.75rem;
+    padding: 0.53125rem 0.8125rem;
     font-size: 0.8125rem;
   }
 }
@@ -1551,15 +1708,26 @@ body.view-admin > header {
   .admin-nav-tab,
   .admin-settings-tab {
     gap: 0.4375rem;
-    padding: 0.5625rem 0.8125rem;
+    padding: 0.5625rem 0.875rem;
   }
 }
 
 .admin-nav-tab:hover,
 .admin-settings-tab:hover {
-  background-color: #FAF6F0;
+  transform: translateY(-1.5px);
+  background: linear-gradient(180deg, #FAF6F0 0%, #F4ECE1 100%);
   border-color: #D8CBB8;
   color: #26150A;
+  box-shadow: 0 4px 0 #D5C7B5,
+              0 7px 14px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.admin-nav-tab:active,
+.admin-settings-tab:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #DFD3C3,
+              0 2px 5px rgba(38, 21, 10, 0.05);
 }
 
 .admin-nav-tab .admin-tab-icon,
@@ -1570,7 +1738,7 @@ body.view-admin > header {
   color: #5C3D2E;
   stroke: currentColor;
   stroke-width: 1.8;
-  transition: color 0.18s ease;
+  transition: color 0.16s ease;
 }
 
 .admin-nav-tab:hover .admin-tab-icon,
@@ -1580,18 +1748,31 @@ body.view-admin > header {
 
 .admin-nav-tab.is-active,
 .admin-settings-tab.is-active {
-  background-color: #26150A;
-  border-color: #26150A;
+  background: linear-gradient(180deg, #321C0E 0%, #26150A 100%);
+  border-color: #140B05;
   color: #FFFFFF;
   font-weight: 600;
-  box-shadow: 0 4px 12px -2px rgba(38, 21, 10, 0.24), 0 1px 3px rgba(38, 21, 10, 0.12);
+  box-shadow: 0 3px 0 #140B05,
+              0 6px 14px rgba(38, 21, 10, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .admin-nav-tab.is-active:hover,
 .admin-settings-tab.is-active:hover {
-  background-color: #2F1B0E;
-  border-color: #2F1B0E;
+  transform: translateY(-1.5px);
+  background: linear-gradient(180deg, #3C2212 0%, #2C180C 100%);
+  border-color: #140B05;
   color: #FFFFFF;
+  box-shadow: 0 4px 0 #140B05,
+              0 8px 18px rgba(38, 21, 10, 0.28),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.admin-nav-tab.is-active:active,
+.admin-settings-tab.is-active:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #140B05,
+              0 2px 6px rgba(38, 21, 10, 0.22);
 }
 
 .admin-nav-tab.is-active .admin-tab-icon,
@@ -1619,6 +1800,218 @@ body.view-admin > header {
   align-items: center;
   justify-content: center;
 }
+
+/* Elevated Settings Dropdown Menu & Admin Content Cards / Table Containers */
+#admin-settings-menu {
+  border: 1px solid #E5DACB !important;
+  box-shadow: 0 5px 0 rgba(38, 21, 10, 0.08),
+              0 18px 34px rgba(38, 21, 10, 0.14),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+#admin-auth-view .bg-white.rounded-3xl,
+#admin-tab-content-area .bg-white.rounded-3xl,
+#admin-tab-content-area .bg-white.rounded-2xl {
+  border: 1px solid #E5DACB !important;
+  box-shadow: 0 4px 0 rgba(38, 21, 10, 0.08),
+              0 8px 20px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+#admin-tab-content-area .grid > .bg-white.rounded-3xl:hover,
+#admin-tab-content-area .bg-white.rounded-3xl:not(.overflow-hidden):hover,
+#admin-tab-content-area .space-y-3 > .bg-white.rounded-2xl:hover {
+  transform: translateY(-2px);
+  border-color: #D8C9B5 !important;
+  box-shadow: 0 6px 0 rgba(38, 21, 10, 0.1),
+              0 14px 26px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Modal Panels Elevated 3D Depth */
+#forgot-modal-content,
+#admin-student-modal > div,
+#admin-payment-modal > div,
+#admin-receipt-modal > div,
+#admin-delayed-notice-modal > div,
+#admin-book-modal > div,
+#admin-class-modal > div,
+#admin-enrollment-modal > div,
+#admin-staff-modal > div {
+  border: 1px solid #E5DACB !important;
+  box-shadow: 0 6px 0 rgba(38, 21, 10, 0.12),
+              0 24px 48px rgba(38, 21, 10, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Admin Tables Header Depth */
+#admin-tab-content-area table thead {
+  background: linear-gradient(180deg, #FAF6EE 0%, #F2E8D8 100%) !important;
+  border-bottom: 1px solid #E5DACB !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+              inset 0 -1px 0 rgba(38, 21, 10, 0.05);
+}
+
+/* Tactile 3D Press Buttons across Admin Action Bars, Pills & Modals */
+#admin-tab-content-area button:not([role="tab"]):not([class*="underline"]):not(.btn-3d-tactile-sm),
+#admin-auth-view button[type="submit"],
+[id^="admin-"][id$="-modal"] button[onclick*="Modal"],
+[id^="admin-"][id$="-modal"] button[type="submit"],
+[id^="admin-"][id$="-modal"] button[onclick*="Enrollment"],
+[id^="admin-"][id$="-modal"] button[onclick*="Receipt"],
+[id^="admin-"][id$="-modal"] button[onclick*="DelayedNotice"],
+[id^="admin-"][id$="-modal"] button[onclick*="Reset"],
+#forgot-modal-content button[type="submit"],
+#forgot-modal-content button[onclick*="closeForgot"] {
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.15s ease,
+              border-color 0.15s ease !important;
+}
+
+/* Exclude tiny circular close 'x' buttons from 3D raised bottom-lip geometry */
+[id^="admin-"][id$="-modal"] button.rounded-full.w-8.h-8,
+#forgot-modal-content button.rounded-full.w-8.h-8 {
+  box-shadow: none !important;
+}
+
+#admin-tab-content-area button.bg-brand-dark:not(.btn-3d-tactile-sm),
+#admin-tab-content-area button.bg-\[\#26150A\]:not(.btn-3d-tactile-sm),
+#admin-auth-view button[type="submit"],
+[id^="admin-"][id$="-modal"] button.bg-brand-dark,
+#forgot-modal-content button[type="submit"] {
+  border: 1px solid #140B05 !important;
+  box-shadow: 0 3px 0 #120904,
+              0 5px 12px rgba(38, 21, 10, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+#admin-tab-content-area button.bg-brand-dark:not(.btn-3d-tactile-sm):hover,
+#admin-tab-content-area button.bg-\[\#26150A\]:not(.btn-3d-tactile-sm):hover,
+#admin-auth-view button[type="submit"]:hover,
+[id^="admin-"][id$="-modal"] button.bg-brand-dark:hover,
+#forgot-modal-content button[type="submit"]:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 0 #120904,
+              0 8px 18px rgba(38, 21, 10, 0.26),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+#admin-tab-content-area button.bg-emerald-700:not(.btn-3d-tactile-sm),
+[id^="admin-"][id$="-modal"] button.bg-emerald-700 {
+  border: 1px solid #065F46 !important;
+  box-shadow: 0 3px 0 #064E3B,
+              0 5px 12px rgba(5, 150, 105, 0.24),
+              inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+#admin-tab-content-area button.bg-emerald-700:not(.btn-3d-tactile-sm):hover,
+[id^="admin-"][id$="-modal"] button.bg-emerald-700:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 0 #064E3B,
+              0 8px 18px rgba(5, 150, 105, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+#admin-tab-content-area button.bg-white:not(.btn-3d-tactile-sm),
+#admin-tab-content-area button.bg-stone-100:not(.btn-3d-tactile-sm),
+[id^="admin-"][id$="-modal"] button.border-\[\#DED4C7\],
+#forgot-modal-content button[onclick*="closeForgot"] {
+  border: 1px solid #E5DACB !important;
+  box-shadow: 0 3px 0 #DFD3C3,
+              0 4px 10px rgba(38, 21, 10, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+#admin-tab-content-area button.bg-white:not(.btn-3d-tactile-sm):hover,
+#admin-tab-content-area button.bg-stone-100:not(.btn-3d-tactile-sm):hover,
+[id^="admin-"][id$="-modal"] button.border-\[\#DED4C7\]:hover,
+#forgot-modal-content button[onclick*="closeForgot"]:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 0 #D5C7B5,
+              0 7px 14px rgba(38, 21, 10, 0.09),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+#admin-tab-content-area button.bg-amber-50:not(.btn-3d-tactile-sm),
+#admin-tab-content-area button.bg-amber-100:not(.btn-3d-tactile-sm),
+[id^="admin-"][id$="-modal"] button.bg-amber-50 {
+  border: 1px solid #E9D3A6 !important;
+  box-shadow: 0 3px 0 #DFC592,
+              0 4px 10px rgba(180, 83, 9, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#admin-tab-content-area button.bg-red-50:not(.btn-3d-tactile-sm),
+#admin-tab-content-area button.bg-red-100:not(.btn-3d-tactile-sm),
+[id^="admin-"][id$="-modal"] button.bg-red-100,
+[id^="admin-"][id$="-modal"] button.bg-red-50 {
+  border: 1px solid #F0C7C2 !important;
+  box-shadow: 0 3px 0 #E5B9B3,
+              0 4px 10px rgba(185, 28, 28, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#admin-tab-content-area button:not([role="tab"]):not([class*="underline"]):not(.rounded-full):active,
+#admin-auth-view button[type="submit"]:active,
+[id^="admin-"][id$="-modal"] button:not(.rounded-full):active,
+#forgot-modal-content button[type="submit"]:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(38, 21, 10, 0.16),
+              0 2px 4px rgba(38, 21, 10, 0.08) !important;
+}
+
+/* Preserve flat inner dropdown buttons inside settings dropdown menu */
+#admin-settings-menu button {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Subtle Recessed 3D Inputs, Search Bars, Selects & Filter Dropdown Pills */
+#admin input:not([type="checkbox"]):not([type="radio"]):not([id="login-email"]):not([id="login-password"]),
+#admin select,
+#admin textarea,
+#admin .admin-filter-pill,
+#admin-login-form .relative.rounded-xl,
+[id^="admin-"][id$="-modal"] input:not([type="checkbox"]):not([type="radio"]),
+[id^="admin-"][id$="-modal"] select,
+[id^="admin-"][id$="-modal"] textarea,
+#forgot-modal-content input {
+  background-color: #FAF6F0 !important;
+  border: 1px solid #DDD0BE !important;
+  box-shadow: inset 0 2px 4px rgba(38, 21, 10, 0.06),
+              0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  transition: background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+#admin input:not([type="checkbox"]):not([type="radio"]):focus,
+#admin select:focus,
+#admin textarea:focus,
+#admin .admin-filter-pill:focus-within,
+#admin-login-form .relative.rounded-xl:focus-within,
+[id^="admin-"][id$="-modal"] input:not([type="checkbox"]):not([type="radio"]):focus,
+[id^="admin-"][id$="-modal"] select:focus,
+[id^="admin-"][id$="-modal"] textarea:focus,
+#forgot-modal-content input:focus {
+  background-color: #FFFFFF !important;
+  border-color: #8C6239 !important;
+  box-shadow: inset 0 2px 4px rgba(38, 21, 10, 0.05),
+              0 0 0 3px rgba(140, 98, 57, 0.14) !important;
+  outline: none !important;
+}
+
+/* Keep transparent <select> inside recessed .admin-filter-pill free of double-borders */
+#admin .admin-filter-pill select {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 
 /* ==========================================================================
    13. Christmas & New Year 2027 Festive Ambience (Site-Wide + Reference Decor)
