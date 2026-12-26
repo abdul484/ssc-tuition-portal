@@ -300,6 +300,9 @@ class DatabaseService {
           isActive: Boolean(c.is_active),
           displayOrder: Number(c.display_order) || 0
         }));
+        if (typeof window.SSCStore.ensureDefaultClasses === 'function') {
+          window.SSCStore.ensureDefaultClasses();
+        }
       }
 
       // 4. Enrollment Requests (Purge dummy seed entries from Supabase & state)

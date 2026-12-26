@@ -92,9 +92,19 @@ function formatISODateDisplay(isoString) {
 
 // ==========================================================================
 // STRICT ACADEMIC GRADE HIERARCHY & SORTING ENGINE
-// LKG (1) -> UKG (2) -> 1st (3) -> ... -> 10th (12)
+// Baby Class (0) -> LKG (1) -> UKG (2) -> 1st (3) -> ... -> 10th (12)
 // ==========================================================================
+window.SSC_CLASS_ORDER = [
+  'Baby Class', 'LKG', 'UKG', '1st Class', '2nd Class', '3rd Class',
+  '4th Class', '5th Class', '6th Class', '7th Class', '8th Class', '9th Class', '10th Class'
+];
+
 const CLASS_HIERARCHY_RANK = {
+  'baby': 0,
+  'baby class': 0,
+  'baby-class': 0,
+  'playgroup': 0,
+  'nursery': 0,
   'lkg': 1,
   'ukg': 2,
   '1st': 3,
@@ -145,6 +155,7 @@ function getAcademicClassRank(className) {
   if (CLASS_HIERARCHY_RANK[clean] !== undefined) {
     return CLASS_HIERARCHY_RANK[clean];
   }
+  if (clean.includes('baby')) return 0;
   const numMatch = clean.match(/\b(\d+)(?:st|nd|rd|th)?\b/);
   if (numMatch) {
     const n = parseInt(numMatch[1], 10);
@@ -237,8 +248,9 @@ function sortStudentList(list, sortOrder = 'class-asc') {
 }
 window.sortStudentList = sortStudentList;
 
-// Initial Classes (LKG through 10th Class)
+// Initial Classes (Baby Class & LKG through 10th Class)
 const INITIAL_CLASSES = [
+  { id: 'cls-baby', name: 'Baby Class (Early Playgroup)', gradeCode: 'Baby Class', tag: 'Early Playgroup', maxStudents: 8, batchTimings: '5:00 PM – 7:30 PM Regular', monthlyFee: 1000, subjects: 'Sensory Play, Oral Rhymes, Pre-Writing & Tracing, Shapes & Colors', highlights: 'Gentle starter batch, joyful play-way adaptation, fine motor fun', isActive: true, displayOrder: 0 },
   { id: 'cls-lkg', name: 'LKG (Early Learning)', gradeCode: 'LKG', tag: 'Early Learning', maxStudents: 8, batchTimings: '5:00 PM – 7:30 PM Regular', monthlyFee: 1000, subjects: 'Alphabet Recognition & Phonics, Numbers 1-20, Shapes & Rhymes', highlights: 'Safe environment, play-way phonics, motor skills', isActive: true, displayOrder: 1 },
   { id: 'cls-ukg', name: 'UKG (Kindergarten Prep)', gradeCode: 'UKG', tag: 'Kindergarten Prep', maxStudents: 8, batchTimings: '5:00 PM – 7:30 PM Regular', monthlyFee: 1000, subjects: 'Simple Word Formation, Numbers 1-50, Environmental GK & Rhymes', highlights: 'Reading readiness, simple addition, conversation practice', isActive: true, displayOrder: 2 },
   { id: 'cls-1st', name: '1st Class', gradeCode: '1st Class', tag: 'Primary Foundation', maxStudents: 10, batchTimings: '5:00 PM – 7:30 PM Regular', monthlyFee: 1100, subjects: 'Basic Addition, Subtraction 1-100, Sentence Building, Nature Studies', highlights: 'Handwriting fluency, basic mental arithmetic, guided reading', isActive: true, displayOrder: 3 },
@@ -1560,6 +1572,7 @@ class CentralSSCStore {
             } catch (err) {}
           }
 
+          this.ensureDefaultClasses(parsed);
           return parsed;
         }
       }
@@ -1995,6 +2008,7 @@ class CentralSSCStore {
     const counts = {
       total: students.length,
       Total: students.length,
+      'Baby Class': 0,
       LKG: 0,
       UKG: 0,
       '1st Class': 0,
@@ -2691,7 +2705,27 @@ class CentralSSCStore {
   // ========================================================================
   // 4. CLASSES & PROGRAMS (CRUD with deletion guard)
   // ========================================================================
+  ensureDefaultClasses(targetState = null) {
+    const stateObj = targetState || this.state;
+    if (!stateObj) return;
+    if (!Array.isArray(stateObj.classes)) stateObj.classes = [];
+
+    const hasBaby = stateObj.classes.some(c =>
+      (c && c.id === 'cls-baby') ||
+      String((c && (c.gradeCode || c.name)) || '').toLowerCase().includes('baby')
+    );
+    const babyDeleted = Array.isArray(stateObj.recycleBin) && stateObj.recycleBin.some(item =>
+      item && item.type === 'class' && item.data && item.data.id === 'cls-baby'
+    );
+
+    if (!hasBaby && !babyDeleted && typeof INITIAL_CLASSES !== 'undefined' && INITIAL_CLASSES.length > 0) {
+      const babyDefault = INITIAL_CLASSES.find(c => c.id === 'cls-baby') || INITIAL_CLASSES[0];
+      stateObj.classes.unshift(JSON.parse(JSON.stringify(babyDefault)));
+    }
+  }
+
   getClasses() {
+    this.ensureDefaultClasses();
     return this.state.classes || [];
   }
 

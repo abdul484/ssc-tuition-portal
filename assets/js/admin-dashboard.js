@@ -18,6 +18,8 @@ window.currentAdminTab = currentAdminTab;
 window.currentLedgerYear = 2026;
 window.currentLedgerMonth = new Date().getMonth() + 1; // 1 to 12
 let adminDelayedSearch = '';
+let adminDelayedClassFilter = 'all';
+let adminDelayedSort = 'overdue-desc';
 
 // ==========================================================================
 // DYNAMIC YEAR & CUSTOM YEAR MANAGEMENT FOR FEE LEDGER
@@ -110,7 +112,25 @@ let adminStudentStatusFilter = 'all';
 let adminStudentSort = 'class-asc';
 let adminLedgerSort = 'class-asc';
 let adminLedgerStatusFilter = 'all';
+let adminLedgerClassFilter = 'all';
 let adminEnrollmentFilter = 'all';
+
+const SSC_OFFICIAL_CLASSES = [
+  'Baby Class', 'LKG', 'UKG', '1st Class', '2nd Class', '3rd Class',
+  '4th Class', '5th Class', '6th Class', '7th Class', '8th Class', '9th Class', '10th Class'
+];
+
+function getOfficialClassList() {
+  return (Array.isArray(window.SSC_CLASS_ORDER) && window.SSC_CLASS_ORDER.length > 0)
+    ? window.SSC_CLASS_ORDER
+    : SSC_OFFICIAL_CLASSES;
+}
+
+function getClassOptionsHtml(selectedVal = 'all') {
+  return getOfficialClassList().map(c =>
+    `<option value="${c}" ${selectedVal === c ? 'selected' : ''}>${c}</option>`
+  ).join('');
+}
 
 function showGlobalToast(msg, isSuccess = true) {
   if (typeof window.showToast === 'function') {
@@ -517,7 +537,7 @@ function renderOverviewTab(container) {
             <div class="admin-stat-icon-3d bg-pink-50 text-pink-700">${window.sscIcon('gradCap', 'w-[18px] h-[18px]')}</div>
           </div>
           <div class="admin-stat-value">${overview.activeStudents}</div>
-          <div class="admin-stat-subtitle text-emerald">LKG to Class 10 enrolled</div>
+          <div class="admin-stat-subtitle text-emerald">Baby Class to Class 10 enrolled</div>
         </div>
 
         <!-- Pending Enrollments -->
@@ -642,7 +662,7 @@ function renderStudentsManagementTab(container) {
     return matchSearch && matchClass && matchStatus;
   });
 
-  const classList = ['Total', 'LKG', 'UKG', '1st Class', '2nd Class', '3rd Class', '4th Class', '5th Class', '6th Class', '7th Class', '8th Class', '9th Class', '10th Class'];
+  const classList = ['Total', ...getOfficialClassList()];
 
   container.innerHTML = `
     <div class="space-y-6">
@@ -658,17 +678,17 @@ function renderStudentsManagementTab(container) {
         </button>
       </div>
 
-      <!-- Top Class Count Summary Cards (Click to Filter) -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <!-- Top Class Count Summary Pills (Wrapped & Complete across Desktop & Mobile) -->
+      <div class="admin-class-filter-strip">
         ${classList.map(cls => {
           const count = classCounts[cls] || 0;
           const isSelected = (cls === 'Total' && adminStudentClassFilter === 'all') || (adminStudentClassFilter === cls);
           return `
             <button onclick="handleAdminStudentClassFilter('${cls === 'Total' ? 'all' : cls}')"
-                    class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 border ${
+                    class="admin-class-filter-pill ${
                       isSelected
-                        ? 'bg-brand-dark text-white border-brand-dark shadow-xs'
-                        : 'bg-white hover:bg-[#FAF7F2] text-brand-dark border-[#ECE2D2]'
+                        ? 'is-active bg-brand-dark text-white border-brand-dark'
+                        : 'bg-white hover:bg-[#FAF7F2] text-brand-dark border-[#E5DACB]'
                     }">
               <span>${cls}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-amber-400 text-brand-dark' : 'bg-stone-100 text-stone-700'}">${count}</span>
@@ -689,10 +709,8 @@ function renderStudentsManagementTab(container) {
         <div class="sm:col-span-3">
           <select class="w-full px-3 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark font-medium cursor-pointer"
                   onchange="handleAdminStudentClassFilter(this.value)">
-            <option value="all" ${adminStudentClassFilter === 'all' ? 'selected' : ''}>All Classes (LKG - 10th)</option>
-            ${['LKG', 'UKG', '1st Class', '2nd Class', '3rd Class', '4th Class', '5th Class', '6th Class', '7th Class', '8th Class', '9th Class', '10th Class'].map(c => `
-              <option value="${c}" ${adminStudentClassFilter === c ? 'selected' : ''}>${c}</option>
-            `).join('')}
+            <option value="all" ${adminStudentClassFilter === 'all' ? 'selected' : ''}>All Classes (Baby Class - 10th)</option>
+            ${getClassOptionsHtml(adminStudentClassFilter)}
           </select>
         </div>
         <div class="sm:col-span-2">
@@ -706,8 +724,8 @@ function renderStudentsManagementTab(container) {
         <div class="sm:col-span-3">
           <select class="w-full px-3 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark font-medium cursor-pointer"
                   onchange="handleAdminStudentSortChange(this.value)">
-            <option value="class-asc" ${adminStudentSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (LKG → 10th)</option>
-            <option value="class-desc" ${adminStudentSort === 'class-desc' ? 'selected' : ''}>Class: Higher to Lower (10th → LKG)</option>
+            <option value="class-asc" ${adminStudentSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (Baby Class → 10th)</option>
+            <option value="class-desc" ${adminStudentSort === 'class-desc' ? 'selected' : ''}>Class: Higher to Lower (10th → Baby Class)</option>
             <option value="name-asc" ${adminStudentSort === 'name-asc' ? 'selected' : ''}>Name: A → Z</option>
             <option value="roll-asc" ${adminStudentSort === 'roll-asc' ? 'selected' : ''}>Roll No: Ascending</option>
           </select>
@@ -948,6 +966,7 @@ function renderFeesManagementTab(container) {
   const feePendingCount = rows.filter(isPendingFeeRow).length;
 
   const displayRows = rows.filter(r => {
+    if (adminLedgerClassFilter !== 'all' && r.class !== adminLedgerClassFilter) return false;
     const isDisc = r.status === 'Discontinued' || r.isDiscontinued;
     const isNotJoined = r.status === 'Not Joined' || r.isNotJoined;
     const isExcused = r.status === 'Excused' || r.isWaived;
@@ -961,13 +980,22 @@ function renderFeesManagementTab(container) {
 
   container.innerHTML = `
     <div class="space-y-6">
-      <!-- Title & Year / Status Switcher Row -->
+      <!-- Title & Year / Status / Class Switcher Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-serif text-2xl font-bold text-brand-dark">Month-Wise Tuition Fee Ledger</h3>
           <p class="text-xs text-brand-muted">Automated due dates, manual payment tracking, and Continue/Discontinue student status controls.</p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
+          <!-- Class Filter -->
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+            <span class="text-xs font-semibold text-brand-muted">Class:</span>
+            <select onchange="changeLedgerClassFilter(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
+              <option value="all" ${adminLedgerClassFilter === 'all' ? 'selected' : ''}>All Classes</option>
+              ${getClassOptionsHtml(adminLedgerClassFilter)}
+            </select>
+          </div>
+
           <!-- Status Filter -->
           <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
             <span class="text-xs font-semibold text-brand-muted">Status:</span>
@@ -985,8 +1013,8 @@ function renderFeesManagementTab(container) {
           <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
             <span class="text-xs font-semibold text-brand-muted">Sort:</span>
             <select onchange="changeLedgerSort(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
-              <option value="class-asc" ${adminLedgerSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (LKG → 10th)</option>
-              <option value="class-desc" ${adminLedgerSort === 'class-desc' ? 'selected' : ''}>Class: Higher to Lower (10th → LKG)</option>
+              <option value="class-asc" ${adminLedgerSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (Baby Class → 10th)</option>
+              <option value="class-desc" ${adminLedgerSort === 'class-desc' ? 'selected' : ''}>Class: Higher to Lower (10th → Baby Class)</option>
               <option value="name-asc" ${adminLedgerSort === 'name-asc' ? 'selected' : ''}>Name: A → Z</option>
               <option value="roll-asc" ${adminLedgerSort === 'roll-asc' ? 'selected' : ''}>Roll No: Ascending</option>
               <option value="pending_first" ${adminLedgerSort === 'pending_first' ? 'selected' : ''}>Fee Status: Pending First</option>
@@ -1305,6 +1333,13 @@ window.toggleLedgerClassSort = function() {
 window.changeLedgerStatusFilter = function(newFilter) {
   adminLedgerStatusFilter = newFilter;
   window.adminLedgerStatusFilter = newFilter;
+  const container = document.getElementById('admin-tab-content-area');
+  if (container) renderFeesManagementTab(container);
+};
+
+window.changeLedgerClassFilter = function(newClass) {
+  adminLedgerClassFilter = newClass;
+  window.adminLedgerClassFilter = newClass;
   const container = document.getElementById('admin-tab-content-area');
   if (container) renderFeesManagementTab(container);
 };
@@ -1708,6 +1743,7 @@ function getDelayedFeeRecordsData(referenceDate = new Date()) {
   // Helper to compare class grades deterministically without extra allocations
   const getGradeOrder = (cls) => {
     const str = String(cls || '').toLowerCase();
+    if (str.includes('baby')) return -3;
     if (str.includes('lkg')) return -2;
     if (str.includes('ukg')) return -1;
     const match = str.match(/(\d+)/);
@@ -1792,53 +1828,84 @@ function getDelayedTableRowsMarkup(records) {
   }).join('');
 }
 
-window.handleDelayedSearch = function(val) {
-  adminDelayedSearch = (val || '').toLowerCase().trim();
+function getFilteredSortedDelayedRecords(records) {
+  const list = Array.isArray(records) ? records : [];
+  const filtered = list.filter(r => {
+    const matchesClass = adminDelayedClassFilter === 'all' || r.class === adminDelayedClassFilter;
+    const matchesSearch = !adminDelayedSearch ||
+      r.name.toLowerCase().includes(adminDelayedSearch) ||
+      r.rollNo.toLowerCase().includes(adminDelayedSearch) ||
+      r.class.toLowerCase().includes(adminDelayedSearch) ||
+      (r.parentName && r.parentName.toLowerCase().includes(adminDelayedSearch));
+    return matchesClass && matchesSearch;
+  });
+
+  if (adminDelayedSort === 'class-asc' || adminDelayedSort === 'class-desc') {
+    const sortFn = window.sortStudentList || ((arr) => arr);
+    return sortFn(filtered, adminDelayedSort);
+  }
+  return filtered;
+}
+
+function updateDelayedTableBodyOnly() {
   const tbody = document.getElementById('delayed-records-tbody');
   if (!tbody) return;
-
   const data = getDelayedFeeRecordsData();
-  const filtered = adminDelayedSearch
-    ? data.records.filter(r =>
-        r.name.toLowerCase().includes(adminDelayedSearch) ||
-        r.rollNo.toLowerCase().includes(adminDelayedSearch) ||
-        r.class.toLowerCase().includes(adminDelayedSearch) ||
-        (r.parentName && r.parentName.toLowerCase().includes(adminDelayedSearch))
-      )
-    : data.records;
+  tbody.innerHTML = getDelayedTableRowsMarkup(getFilteredSortedDelayedRecords(data.records));
+}
 
-  tbody.innerHTML = getDelayedTableRowsMarkup(filtered);
+window.handleDelayedSearch = function(val) {
+  adminDelayedSearch = (val || '').toLowerCase().trim();
+  updateDelayedTableBodyOnly();
+};
+
+window.handleDelayedClassFilter = function(val) {
+  adminDelayedClassFilter = val || 'all';
+  updateDelayedTableBodyOnly();
+};
+
+window.handleDelayedSortChange = function(val) {
+  adminDelayedSort = val || 'overdue-desc';
+  updateDelayedTableBodyOnly();
 };
 
 function renderDelayedFeeRecordsTab(container) {
   const { records, delayedCount, totalPendingMonths, totalPendingAmount } = getDelayedFeeRecordsData();
 
-  const filtered = adminDelayedSearch
-    ? records.filter(r =>
-        r.name.toLowerCase().includes(adminDelayedSearch) ||
-        r.rollNo.toLowerCase().includes(adminDelayedSearch) ||
-        r.class.toLowerCase().includes(adminDelayedSearch) ||
-        (r.parentName && r.parentName.toLowerCase().includes(adminDelayedSearch))
-      )
-    : records;
+  const filtered = getFilteredSortedDelayedRecords(records);
 
   container.innerHTML = `
     <div class="space-y-6">
-      <!-- Title & Quick Search -->
+      <!-- Title & Filters Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-serif text-2xl font-bold text-brand-dark">Delayed Fee Records</h3>
-          <p class="text-xs text-brand-muted">Continuing students with unpaid or overdue monthly tuition fees up through the current month (sorted by highest overdue).</p>
+          <p class="text-xs text-brand-muted">Continuing students with unpaid or overdue monthly tuition fees up through the current month.</p>
         </div>
-        <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5 flex-wrap">
           <div class="relative">
             <input type="text"
                    id="delayed-records-search"
                    value="${adminDelayedSearch}"
                    oninput="handleDelayedSearch(this.value)"
                    placeholder="Search student, roll no, class..."
-                   class="w-64 sm:w-72 pl-9 pr-3.5 py-2 rounded-xl border border-[#DED4C7] bg-white text-xs text-brand-dark focus:ring-2 focus:ring-amber-300 outline-none">
+                   class="w-56 sm:w-64 pl-9 pr-3.5 py-2 rounded-xl border border-[#DED4C7] bg-white text-xs text-brand-dark focus:ring-2 focus:ring-amber-300 outline-none">
             <span class="absolute left-3 top-2.5 text-[#705E53] pointer-events-none">${window.sscIcon('search', 'w-3.5 h-3.5')}</span>
+          </div>
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+            <span class="text-xs font-semibold text-brand-muted">Class:</span>
+            <select id="delayed-class-filter" onchange="handleDelayedClassFilter(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
+              <option value="all" ${adminDelayedClassFilter === 'all' ? 'selected' : ''}>All Classes</option>
+              ${getClassOptionsHtml(adminDelayedClassFilter)}
+            </select>
+          </div>
+          <div class="admin-filter-pill flex items-center gap-1.5 bg-white border border-[#DED4C7] rounded-xl px-3 py-1.5">
+            <span class="text-xs font-semibold text-brand-muted">Sort:</span>
+            <select id="delayed-sort-select" onchange="handleDelayedSortChange(this.value)" class="text-xs font-bold text-brand-dark bg-transparent outline-none cursor-pointer">
+              <option value="overdue-desc" ${adminDelayedSort === 'overdue-desc' ? 'selected' : ''}>Highest Overdue First</option>
+              <option value="class-asc" ${adminDelayedSort === 'class-asc' ? 'selected' : ''}>Class: Lower to Higher (Baby Class → 10th)</option>
+              <option value="class-desc" ${adminDelayedSort === 'class-desc' ? 'selected' : ''}>Class: Higher to Lower (10th → Baby Class)</option>
+            </select>
           </div>
           <button onclick="switchAdminTab('fees')" class="px-4 py-2 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#DED4C7] text-xs font-semibold text-[#3B2314] transition cursor-pointer inline-flex items-center gap-1.5">
             ${window.sscIcon('ledger', 'w-3.5 h-3.5 text-[#5C3D2E]')}
@@ -1979,7 +2046,7 @@ function renderClassesManagementTab(container) {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-serif text-2xl font-bold text-brand-dark">Tuition Programs & Batch Schedules</h3>
-          <p class="text-xs text-brand-muted">Academic curriculum programs from LKG to Class 10 (5:00 PM – 7:30 PM).</p>
+          <p class="text-xs text-brand-muted">Academic curriculum programs from Baby Class to Class 10 (5:00 PM – 7:30 PM).</p>
         </div>
         <button onclick="openAddClassModal()" class="px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-black text-white text-xs font-bold shadow-sm transition flex items-center gap-2 self-start">
           <span>+ Add Class / Grade</span>

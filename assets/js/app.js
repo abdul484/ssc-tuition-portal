@@ -1083,6 +1083,7 @@ function updateMetricsDisplay() {
   if (totalEl) totalEl.textContent = total;
 
   const classBadges = {
+    'Baby Class': document.getElementById('badge-count-baby'),
     'LKG': document.getElementById('badge-count-lkg'),
     'UKG': document.getElementById('badge-count-ukg'),
     '1st Class': document.getElementById('badge-count-1st'),
@@ -1226,6 +1227,7 @@ function renderStudentsTable() {
 
   // Class badge styles with 3D embossed look
   const classStyles = {
+    'Baby Class': 'bg-rose-100 text-rose-800 border-rose-200',
     'LKG': 'bg-pink-100 text-pink-800 border-pink-200',
     'UKG': 'bg-purple-100 text-purple-800 border-purple-200',
     '1st Class': 'bg-emerald-100 text-emerald-800 border-emerald-200',

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Students Study Circle</title>
-  <meta name="description" content="A friendly learning space where students build strong basics, understand concepts clearly and grow with confidence. Quality Education for Students from LKG to Class 10.">
+  <meta name="description" content="A friendly learning space where students build strong basics, understand concepts clearly and grow with confidence. Quality Education for Students from Baby Class to Class 10.">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=4">
   <link rel="shortcut icon" type="image/png" href="assets/favicon.png?v=4">
   <link rel="apple-touch-icon" href="assets/favicon.png?v=4">
@@ -61,7 +61,7 @@
   </script>
 
   <!-- Custom Stylesheet with Animations & Theme Utilities -->
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261226_1700">
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261226_1845">
   <style>
     /* Force Hide Enroll Now Button when in Admin */
     body.view-admin #header-enroll-btn,
@@ -343,10 +343,10 @@
             A friendly learning space where students build strong basics, understand concepts clearly and grow with confidence.
           </p>
 
-          <!-- Highlight Badge for LKG to Class 10 & Timings -->
+          <!-- Highlight Badge for Baby Class to Class 10 & Timings -->
           <div class="inline-flex flex-wrap items-center gap-2 px-4 py-2 rounded-2xl bg-[#F4ECE1] border border-[#E7DAC9] text-xs font-semibold text-brand-dark mb-7 shadow-2xs">
             <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-            <span>Quality Education for Students from LKG to Class 10</span>
+            <span>Quality Education for Students from Baby Class to Class 10</span>
             <span class="text-brand-muted">•</span>
             <span class="text-brand-muted">Regular Timings: 5:00 PM – 7:30 PM (Extended to 8:30 PM for activities)</span>
           </div>
@@ -522,7 +522,7 @@
 
       <!-- Description Paragraph -->
       <p class="text-brand-muted text-base sm:text-lg leading-relaxed max-w-3xl mb-12">
-        At SSC Students Study Circle, we believe every student has the potential to learn, grow and achieve. Quality Education for Students from LKG to Class 10 with dedicated conceptual foundations, small batch sizes, and inspiring faculty.
+        At SSC Students Study Circle, we believe every student has the potential to learn, grow and achieve. Quality Education for Students from Baby Class to Class 10 with dedicated conceptual foundations, small batch sizes, and inspiring faculty.
       </p>
 
       <!-- 3 Rounded Feature Highlight Cards -->
@@ -535,7 +535,7 @@
             </svg>
           </div>
           <h3 class="font-serif text-xl font-semibold text-brand-dark mb-2">Personal Attention</h3>
-          <p class="text-sm text-brand-muted leading-relaxed">Small batch sizes to ensure individual focus and personalized mentoring for every child from LKG to Class 10.</p>
+          <p class="text-sm text-brand-muted leading-relaxed">Small batch sizes to ensure individual focus and personalized mentoring for every child from Baby Class to Class 10.</p>
         </div>
 
         <!-- Feature Card 2 -->
@@ -682,7 +682,7 @@
               </div>
               <div class="flex flex-col">
                 <span class="text-xs uppercase tracking-wider font-semibold text-brand-muted">Classes Offered</span>
-                <span class="text-xl sm:text-2xl font-bold text-brand-dark mt-0.5">LKG to Class 10</span>
+                <span class="text-xl sm:text-2xl font-bold text-brand-dark mt-0.5">Baby Class to Class 10</span>
                 <span class="text-xs text-[#705E53] mt-1 font-medium">Individual attention & small batch sizes</span>
               </div>
             </div>
@@ -938,7 +938,7 @@
         </div>
       </div>
 
-      <!-- Student Metric Cards (LKG to Class 10) -->
+      <!-- Student Metric Cards (Baby Class to Class 10) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3 my-6">
         <!-- Total Students -->
         <button type="button" class="class-card-3d active-class-card bg-[#F8F3EC] p-3 col-span-2 sm:col-span-1 text-left cursor-pointer transition-all" data-class-target="all" onclick="filterByClassCard('all')">
@@ -948,8 +948,17 @@
             </svg>
           </div>
           <div>
-            <span class="block text-[11px] text-[#705E53] font-medium leading-none mb-1">Total (LKG-10)</span>
+            <span class="block text-[11px] text-[#705E53] font-medium leading-none mb-1">Total (All)</span>
             <span class="text-lg font-bold text-[#261710]" id="total-count-badge">39</span>
+          </div>
+        </button>
+
+        <!-- Baby Class -->
+        <button type="button" class="class-card-3d bg-rose-50/90 p-3 text-left cursor-pointer transition-all" data-class-target="Baby Class" onclick="filterByClassCard('Baby Class')">
+          <div class="class-card-badge w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center shrink-0 text-rose-700 text-xs font-bold mr-2.5">Baby</div>
+          <div>
+            <span class="block text-[11px] text-rose-900 font-medium leading-none mb-1">Baby Class</span>
+            <span class="text-xs text-[#705E53]"><strong class="text-base font-bold text-[#261710]" id="badge-count-baby">0</strong></span>
           </div>
         </button>
 
@@ -1079,7 +1088,8 @@
         <div class="md:col-span-3">
           <select class="w-full bg-white border border-[#E3D9CE] rounded-xl px-4 py-3 text-sm text-[#261710] font-medium focus:ring-2 focus:ring-[#261710] focus:border-transparent outline-none transition shadow-2xs cursor-pointer" 
                   id="class-filter-select">
-            <option value="all">All Classes (LKG - 10th)</option>
+            <option value="all">All Classes (Baby Class - 10th)</option>
+            <option value="Baby Class">Baby Class</option>
             <option value="LKG">LKG</option>
             <option value="UKG">UKG</option>
             <option value="1st Class">1st Class</option>
@@ -1110,8 +1120,8 @@
         <div class="md:col-span-3">
           <select class="w-full bg-white border border-[#E3D9CE] rounded-xl px-4 py-3 text-sm text-[#261710] font-medium focus:ring-2 focus:ring-[#261710] focus:border-transparent outline-none transition shadow-2xs cursor-pointer" 
                   id="student-sort-select">
-            <option value="class-asc" selected>Class: Lower to Higher (LKG → 10th)</option>
-            <option value="class-desc">Class: Higher to Lower (10th → LKG)</option>
+            <option value="class-asc" selected>Class: Lower to Higher (Baby Class → 10th)</option>
+            <option value="class-desc">Class: Higher to Lower (10th → Baby Class)</option>
             <option value="name-asc">Name: A → Z</option>
             <option value="roll-asc">Roll No: Ascending</option>
           </select>
@@ -1278,7 +1288,7 @@
 
   <!-- ==========================================================================
        SCREEN 6: CLASSES & TUITION PROGRAMS
-       Tuition breakdown for LKG to Class 10, subjects, weekly routine,
+       Tuition breakdown for Baby Class to Class 10, subjects, weekly routine,
        batch timings (5:00 PM – 7:30 PM), and direct enrollment triggers.
        ========================================================================== -->
   <section class="page-view py-16 lg:py-20 bg-white/70 border-t border-[#EFEAE2]" id="classes" style="display:none">
@@ -1295,7 +1305,7 @@
             Tuition Classes Overview
           </h2>
           <p class="text-brand-muted text-base mt-2">
-            Quality Education for Students from LKG to Class 10 with tailored guidance, individual attention, and proven academic growth.
+            Quality Education for Students from Baby Class to Class 10 with tailored guidance, individual attention, and proven academic growth.
           </p>
         </div>
 
@@ -1311,9 +1321,29 @@
         </div>
       </div>
 
-      <!-- Class Breakdown Grid (LKG to Class 10 Cards) -->
+      <!-- Class Breakdown Grid (Baby Class & Baby Class to Class 10 Cards) -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         
+        <!-- Baby Class Card -->
+        <div class="class-batch-card-3d p-6 flex flex-col justify-between" style="--batch-glow: rgba(244, 63, 94, 0.38);">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="badge-3d-inset px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Early Playgroup</span>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">Baby Class</h3>
+            <p class="text-xs text-brand-muted mb-4">Nurturing starter batch focused on sensory play, oral rhymes, happy classroom adaptation, and motor skills.</p>
+            
+            <div class="space-y-2 text-xs text-[#4F3F35] mb-5">
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sensory Play &amp; Social Confidence</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pre-Writing Tracing &amp; Pencil Grip</div>
+              <div class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Action Rhymes, Pictures &amp; Vocabulary</div>
+            </div>
+          </div>
+          <a href="#enrollment" onclick="preselectClass('Baby Class')" class="btn-3d-dark w-full text-center py-2.5 rounded-xl text-white text-xs font-semibold">
+            Enroll for Baby Class
+          </a>
+        </div>
+
         <!-- LKG Card -->
         <div class="class-batch-card-3d p-6 flex flex-col justify-between" style="--batch-glow: rgba(244, 114, 182, 0.45);">
           <div>
@@ -1727,7 +1757,8 @@
                   </label>
                   <select class="form-input-custom w-full px-4 py-3 rounded-xl border border-[#DED4C7] bg-[#FCFBF9] text-[#281C14] text-sm focus:bg-white transition-colors cursor-pointer" 
                           id="studentClass" name="studentClass" required>
-                    <option disabled selected value="">Select class (LKG to 10th)</option>
+                    <option disabled selected value="">Select class (Baby Class to 10th)</option>
+                    <option value="Baby Class">Baby Class</option>
                     <option value="LKG">LKG</option>
                     <option value="UKG">UKG</option>
                     <option value="1st Class">1st Class</option>
@@ -2295,7 +2326,7 @@
         </div>
         <div>
           <p class="font-serif font-bold text-white tracking-wide text-base">SSC Students Study Circle</p>
-          <p class="text-xs text-[#9E8B7A]">Concepts Today, A Brighter Tomorrow • Quality Education for LKG to Class 10</p>
+          <p class="text-xs text-[#9E8B7A]">Concepts Today, A Brighter Tomorrow • Quality Education for Baby Class to Class 10</p>
         </div>
       </div>
 
@@ -2350,6 +2381,7 @@
           <div>
             <label class="block font-semibold text-brand-dark mb-1">Class / Grade <span class="text-red-500">*</span></label>
             <select id="asm-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark focus:bg-white cursor-pointer font-medium">
+              <option value="Baby Class">Baby Class</option>
               <option value="LKG">LKG</option>
               <option value="UKG">UKG</option>
               <option value="1st Class">1st Class</option>
@@ -2624,6 +2656,7 @@
           <div>
             <label class="block font-semibold text-brand-dark mb-1">Target Class <span class="text-red-500">*</span></label>
             <select id="abm-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DED4C7] bg-[#FAF8F5] text-xs text-brand-dark focus:bg-white cursor-pointer font-medium">
+              <option value="Baby Class">Baby Class</option>
               <option value="LKG & UKG">LKG & UKG</option>
               <option value="1st Class">1st Class</option>
               <option value="2nd Class">2nd Class</option>
@@ -2871,14 +2904,14 @@
 
   <!-- Central Reactive Data Store & Application Logic Modules -->
   <script src="assets/js/supabase-config.js"></script>
-  <script src="assets/js/ssc-store.js?v=20261226_1452"></script>
-  <script src="assets/js/db-service.js?v=20261226_1615"></script>
+  <script src="assets/js/ssc-store.js?v=20261226_1850"></script>
+  <script src="assets/js/db-service.js?v=20261226_1850"></script>
   <script src="assets/js/students-data.js"></script>
   <script src="assets/js/books-data.js?v=20261226_1452"></script>
   <script src="assets/js/admin-auth.js"></script>
   <script src="assets/js/admin-modals.js?v=20261226_1615"></script>
-  <script src="assets/js/admin-dashboard.js?v=20261226_1700"></script>
-  <script src="assets/js/app.js?v=20261226_1452"></script>
+  <script src="assets/js/admin-dashboard.js?v=20261226_1850"></script>
+  <script src="assets/js/app.js?v=20261226_1845"></script>
   <script src="assets/js/festive.js?v=20261226_1650"></script>
 
 </body>
